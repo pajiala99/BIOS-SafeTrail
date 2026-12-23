@@ -44,15 +44,16 @@ with the AI switched off.
 
 ```mermaid
 flowchart LR
-  P["Tourist's phone<br/>zones, SOS queue, pass<br/>works offline"] -- "SOS, check-ins<br/>by data or SMS" --> S["Server<br/>rules, grouping,<br/>signed log"]
-  S -- "zones, alerts,<br/>safety checks" --> P
-  S -- "live map, incidents" --> R["Responder's view"]
-  R -- "accept, draw a zone" --> S
-  S -. "writing jobs" .-> G["Prune gateway<br/>budgets, exact cache,<br/>signed receipts"]
-  G -.-> M["Small or large model"]
+  P["Tourist's phone<br/>danger zones, SOS queue, pass<br/>works offline"]
+  S["Server<br/>rules, grouping,<br/>signed log"]
+  R["Responder's view<br/>live map, incidents"]
+  G["AI gateway (Prune)<br/>budgets, exact cache,<br/>small or large model"]
+  P <-->|"SOS up, alerts down"| S
+  S <-->|"incidents, zones"| R
+  S <-.->|"writing jobs"| G
 ```
 
-The dotted lines are the AI. Everything on the solid lines works without it.
+The dotted line is the AI. Everything on the solid lines works without it.
 
 **Built with** FastAPI, SQLModel and SQLite on the server; React, TypeScript, Tailwind CSS and MapLibre in a web app that
 installs on the phone and works offline; Ed25519 signatures for the passes and the log.

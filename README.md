@@ -43,11 +43,11 @@ with the AI switched off.
 ## How it fits together
 
 ```mermaid
-flowchart LR
-  P["Tourist's phone<br/>danger zones, SOS queue, pass<br/>works offline"]
-  S["Server<br/>rules, grouping,<br/>signed log"]
-  R["Responder's view<br/>live map, incidents"]
-  G["AI gateway (Prune)<br/>budgets, exact cache,<br/>small or large model"]
+flowchart TB
+  P["<b>Tourist's phone</b><br/>zones, SOS queue, pass"]
+  S["<b>Server</b><br/>rules, grouping, signed log"]
+  R["<b>Responder's view</b><br/>live map, incidents"]
+  G["<b>AI gateway</b><br/>budgets, exact cache"]
   P <-->|"SOS up, alerts down"| S
   S <-->|"incidents, zones"| R
   S <-.->|"writing jobs"| G

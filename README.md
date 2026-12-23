@@ -1,11 +1,11 @@
-# SafeTrail 🏆
+# SafeTrail
 
 [![ci](https://github.com/pajiala99/BIOS-SafeTrail/actions/workflows/ci.yml/badge.svg)](https://github.com/pajiala99/BIOS-SafeTrail/actions/workflows/ci.yml)
 
 > **First place, BIOS 2026 hackathon (Thapar Institute, Patiala).**
 
 <details>
-<summary>🎖️ <b>View the first-place certificate</b></summary>
+<summary><b>View the first-place certificate</b></summary>
 <br>
 <img src="docs/certificate-bios-2026.jpg" alt="First place certificate for the winning project at BIOS 2026, presented to Hardik Pajiala" width="640">
 </details>
@@ -20,11 +20,11 @@ The team built SafeTrail in [gaurvit06/Safetrail](https://github.com/gaurvit06/S
 
 | | [gaurvit06/Safetrail](https://github.com/gaurvit06/Safetrail) | This repo |
 |---|---|---|
-| App code (backend, frontend, scripts) | ✅ | ✅ The same code, at upstream commit `a8f7d30` |
+| App code (backend, frontend, scripts) | ✓ | ✓ The same code, at upstream commit `a8f7d30` |
 | Commit history (31 Oct to 2 Nov 2026) | 56 commits | The same 56 commits, so every author keeps their credit |
-| Spec, decisions, benchmark, handoff docs | ✅ | ✅ |
-| Pitch decks, walkthrough video, screenshots | ✅ | ✅, plus the BIOS pitch deck and a deck PDF in [docs/pitch/](docs/pitch/) |
-| Hackathon result | | 🏆 First place, BIOS 2026 ([certificate](docs/certificate-bios-2026.jpg)) |
+| Spec, decisions, benchmark, handoff docs | ✓ | ✓ |
+| Pitch decks, walkthrough video, screenshots | ✓ | ✓, plus the BIOS pitch deck and a deck PDF in [docs/pitch/](docs/pitch/) |
+| Hackathon result | | First place, BIOS 2026 ([certificate](docs/certificate-bios-2026.jpg)) |
 
 **Team:** Hardik Pajiala ([@pajiala99](https://github.com/pajiala99) · [LinkedIn](https://linkedin.com/in/hardik-pajiala)), top contributor with 32 commits; Gaurvit Joshi (`gaurvit06`) with 10 commits; and Aniket Raj and Khushi Dangi. Claude, the AI pair programmer, has 14 co-authored commits.
 
@@ -142,3 +142,7 @@ python scripts/smoke_test.py      # against a running backend
 python scripts/prune_check.py     # once, after the Prune keys are in .env
 python scripts/benchmark.py --trips 100   # R1-R4, writes docs/BENCHMARK.md
 ```
+
+---
+
+[LinkedIn](https://linkedin.com/in/hardik-pajiala) · [Portfolio](https://pajiala99.github.io) · [GitHub](https://github.com/pajiala99)

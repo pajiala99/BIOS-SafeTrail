@@ -7,7 +7,7 @@
 #
 # Needs cloudflared (macOS: brew install cloudflared) and a set-up app (bash scripts/run_local.sh --no-run).
 # Anyone with the link can reach the app while this runs, and the link changes every time.
-# Windows: follow "Before judging" in docs/DEMO_SCRIPT.md.
+# Windows: follow "Before judging" in docs/hackathon/DEMO_SCRIPT.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PORT=8000

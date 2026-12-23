@@ -1,6 +1,6 @@
 # Pitch deck: photo credits and fact sources
 
-For `docs/SafeTrail-Pitch-6-slides.pptx` (and the PDF). Speaker notes in the deck repeat these.
+For `SafeTrail-Pitch-6-slides.pptx` in this folder (and the PDF). Speaker notes in the deck repeat these.
 
 ## Photos
 

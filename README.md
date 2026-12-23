@@ -2,44 +2,80 @@
 
 [![ci](https://github.com/pajiala99/BIOS-SafeTrail/actions/workflows/ci.yml/badge.svg)](https://github.com/pajiala99/BIOS-SafeTrail/actions/workflows/ci.yml)
 
-> **First place, BIOS 2026 hackathon (Thapar Institute, Patiala).**
+> **First place, BIOS 2026 hackathon** (Thapar Institute, Patiala) · [see the certificate](docs/certificate-bios-2026.jpg)
 
-<details>
-<summary><b>View the first-place certificate</b></summary>
-<br>
-<img src="docs/certificate-bios-2026.jpg" alt="First place certificate for the winning project at BIOS 2026, presented to Hardik Pajiala" width="640">
-</details>
-
-A trail safety companion for treks, pilgrimages and national parks. It warns tourists before danger, keeps their SOS safe when there's no signal, and gives responders one clear picture. Every AI call goes through [Prune](https://withprune.com), and the AI is never in the emergency path.
-
-Built for BIOS V2 (Thapar Institute, Patiala), Prune challenge "Ship It Lean: AI Apps on a Budget".
-
-### This repo and the team repo
-
-The team built SafeTrail in [gaurvit06/Safetrail](https://github.com/gaurvit06/Safetrail), and that repo is still where development happens. This repo is the showcase copy.
-
-| | [gaurvit06/Safetrail](https://github.com/gaurvit06/Safetrail) | This repo |
-|---|---|---|
-| App code (backend, frontend, scripts) | ✓ | ✓ The same code, at upstream commit `a8f7d30` |
-| Commit history (31 Oct to 2 Nov 2026) | 56 commits | The same 56 commits, so every author keeps their credit |
-| Spec, decisions, benchmark, handoff docs | ✓ | ✓ |
-| Pitch decks, walkthrough video, screenshots | ✓ | ✓, plus the BIOS pitch deck and a deck PDF in [docs/pitch/](docs/pitch/) |
-| Hackathon result | | First place, BIOS 2026 ([certificate](docs/certificate-bios-2026.jpg)) |
-
-**Team:** Hardik Pajiala ([@pajiala99](https://github.com/pajiala99) · [LinkedIn](https://linkedin.com/in/hardik-pajiala)), top contributor with 32 commits; Gaurvit Joshi (`gaurvit06`) with 10 commits; and Aniket Raj and Khushi Dangi. Claude, the AI pair programmer, has 14 co-authored commits.
-
-- **Spec:** [SPEC.md](SPEC.md) (source of truth) · **Where the build is:** [HANDOFF.md](HANDOFF.md)
-- **Decisions:** [docs/DECISIONS.md](docs/DECISIONS.md) · **API differences:** [docs/CONTRACT_CHANGES.md](docs/CONTRACT_CHANGES.md)
-
-### Screenshots
+SafeTrail warns people on treks, pilgrimages and national park roads before they walk into danger, keeps their SOS safe
+when there's no signal, and gives responders one clear picture.
 
 <p align="center">
-  <img src="docs/screenshots/phone/10-landslide-alert.png" alt="Phone: a landslide zone alert" width="23%">
-  <img src="docs/screenshots/phone/13-sos-pending-offline.png" alt="Phone: an SOS saved on the phone while offline" width="23%">
-  <img src="docs/screenshots/phone/14-sos-received.png" alt="Phone: the SOS received by the server" width="23%">
+  <img src="docs/screenshots/phone/10-landslide-alert.png" alt="Phone: a full-screen landslide warning with a button that shows the safe way back" width="23%">
+  <img src="docs/screenshots/phone/13-sos-pending-offline.png" alt="Phone: an SOS saved on the phone while there is no signal" width="23%">
+  <img src="docs/screenshots/phone/14-sos-received.png" alt="Phone: the same SOS after the server received it" width="23%">
   <img src="docs/screenshots/phone/15-help-acknowledged.png" alt="Phone: help acknowledged by a responder" width="23%">
 </p>
-<p align="center"><img src="docs/screenshots/laptop/20-responder-overview.png" alt="Responder view: live map, incidents and safety checks" width="90%"></p>
+<p align="center"><sub>A landslide warning, an SOS waiting for signal, the same SOS received, and help acknowledged.</sub></p>
+
+<p align="center"><img src="docs/screenshots/laptop/21-grouped-incident.png" alt="Responder view: four SOS calls between Bhimbali and Linchauli grouped into one incident with 13 people and 2 injury reports" width="90%"></p>
+<p align="center"><sub>The responder's view: four SOS calls became one incident. Code counts the people, and the AI only writes the summary.</sub></p>
+
+## What it does
+
+**On the tourist's phone, with or without signal**
+
+- **Warns before a danger zone,** full screen, with the safe way back. The zones are stored on the phone.
+- **Keeps the SOS.** It's saved on the phone first, retried every 10 seconds and the moment signal returns, and offered as
+  an SMS after two minutes.
+- **Carries what a trek needs offline:** a safety briefing in the tourist's language, a phrasebook, help points, and a
+  signed pass that a checkpoint can verify without a network.
+- **Tells the family how the trip is going,** never where the person is.
+
+**For responders**
+
+- **One incident instead of many calls.** SOS calls close together in place and time are grouped, with exact counts.
+- **A live map** of zones, crowds, quiet tourists and the weather on each section. Weather only suggests a danger zone;
+  an officer publishes it.
+- **"Are you safe?" checks** for everyone in an area, with a live tally of the answers.
+- **A signed log.** Every step is hash-chained and signed, so a later edit shows.
+
+**The AI only writes and translates.** Alerts, SOS, grouping, counts and priorities are plain code, and they keep working
+with the AI switched off.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  P["Tourist's phone<br/>zones, SOS queue, pass<br/>works offline"] -- "SOS, check-ins<br/>by data or SMS" --> S["Server<br/>rules, grouping,<br/>signed log"]
+  S -- "zones, alerts,<br/>safety checks" --> P
+  S -- "live map, incidents" --> R["Responder's view"]
+  R -- "accept, draw a zone" --> S
+  S -. "writing jobs" .-> G["Prune gateway<br/>budgets, exact cache,<br/>signed receipts"]
+  G -.-> M["Small or large model"]
+```
+
+The dotted lines are the AI. Everything on the solid lines works without it.
+
+**Built with** FastAPI, SQLModel and SQLite on the server; React, TypeScript, Tailwind CSS and MapLibre in a web app that
+installs on the phone and works offline; Ed25519 signatures for the passes and the log.
+
+## Measured
+
+The challenge was "Ship It Lean: AI apps on a budget", so the cost of the AI is measured. One simulated day, 100 trips and
+40 SOS calls in 9 emergencies, with notes in English, Hindi and Assamese:
+
+| | Naive design | SafeTrail, first day | SafeTrail, repeat day |
+|---|---|---|---|
+| Tokens that reached the AI provider | 209,266 | 56,459 | 10,102 |
+| AI cost per trip | 15.9 paise | 3.1 paise | 0 |
+| AI cost per emergency | not comparable | 10.0 paise | 6.3 paise |
+| Jobs that fell back to standard text | 41 of 161 | 0 of 56 | 0 of 56 |
+| People counted correctly | 100% | 100% | 100% |
+
+Costs are token counts at Google's list price: what the work would cost on a paid key, not a bill. The naive run hit the
+free key's limits, so its real cost is higher than shown. The method, the caveats and a fourth set-up are in
+[docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+On every push, CI runs 86 backend tests and 7 frontend tests, and checks that no AI call bypasses the gateway and no key
+was ever committed.
 
 ## Run it (one origin, one port)
 Clone into a **short path** (Windows: `C:\Users\<you>\safetrail`).
@@ -77,7 +113,7 @@ Open `http://localhost:8000`. (macOS/Linux: `.venv/bin/python`.)
 | `/benchmark` | Everyone | R1–R4 cost per trip and per emergency, measured (after `scripts/benchmark.py`) |
 | `/c/<id>` | Tourist | Checkpoint QR: confirms your location precisely |
 
-Demo PINs: `RESPONDER_PIN` (default 2468) and `PRESENTER_PIN` (default 1357) in `.env`. Live demo steps: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Team guide: [docs/EXPLAINER.md](docs/EXPLAINER.md).
+Demo PINs: `RESPONDER_PIN` (default 2468) and `PRESENTER_PIN` (default 1357) in `.env`. Live demo steps: [demo script](docs/hackathon/DEMO_SCRIPT.md). The whole app in plain words: [explainer](docs/hackathon/EXPLAINER.md).
 
 ## The safety rule: the AI is never in the emergency path
 These work with Prune switched off, over budget or unreachable: zone alerts, crowd detection, SOS saving, sending and receiving, SOS grouping and counts, check-ins, quiet-tourist detection, pass checks, the signed event log and the family link. They are plain code; the alerts and the SOS queue run on the phone.
@@ -143,6 +179,26 @@ python scripts/prune_check.py     # once, after the Prune keys are in .env
 python scripts/benchmark.py --trips 100   # R1-R4, writes docs/BENCHMARK.md
 ```
 
+## Documents
+
+| | |
+|---|---|
+| [SPEC.md](docs/SPEC.md) | What we set out to build |
+| [DECISIONS.md](docs/DECISIONS.md) | Where we chose differently, and why: 61 decisions, bugs included |
+| [CONTRACT_CHANGES.md](docs/CONTRACT_CHANGES.md) | How the API differs from the spec |
+| [BENCHMARK.md](docs/BENCHMARK.md) | Every measurement, and which ones to trust |
+| [PRUNE_FIELDS.md](docs/PRUNE_FIELDS.md) | What the AI gateway really returns |
+| [docs/pitch/](docs/pitch/) | The pitch decks and a 75-second walkthrough video |
+| [docs/hackathon/](docs/hackathon/) | Working notes from the event |
+
+## Team
+
+Hardik Pajiala ([@pajiala99](https://github.com/pajiala99), top contributor), Gaurvit Joshi
+([@gaurvit06](https://github.com/gaurvit06)), Aniket Raj and Khushi Dangi, with Claude as the AI pair programmer.
+
+The team built SafeTrail in [gaurvit06/Safetrail](https://github.com/gaurvit06/Safetrail). This is Hardik's showcase copy:
+the same app code (commit `a8f7d30`) with the full commit history, plus the result, CI and tidier documents.
+
 ---
 
-[LinkedIn](https://linkedin.com/in/hardik-pajiala) · [Portfolio](https://pajiala99.github.io) · [GitHub](https://github.com/pajiala99)
+**Hardik Pajiala** · [LinkedIn](https://linkedin.com/in/hardik-pajiala) · [Portfolio](https://pajiala99.github.io) · [GitHub](https://github.com/pajiala99)

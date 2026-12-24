@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { Spinner } from "./components/ui";
+import { useNewVersion } from "./lib/update";
 import FamilyView from "./pages/FamilyView";
 import JudgeJoin from "./pages/JudgeJoin";
 import Prepare from "./pages/Prepare";
@@ -20,6 +21,7 @@ function CheckpointRedirect() {
 }
 
 export default function App() {
+  useNewVersion();
   return (
     <main className="h-full">
       <Suspense fallback={<div className="grid h-full place-items-center"><Spinner size={28} /></div>}>

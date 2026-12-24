@@ -312,7 +312,8 @@ export default function TripHome() {
         cautionChime();
       } else if (ev.type === "approach_clear") setApproach((a) => (a?.id === ev.zone.id ? null : a));
       else if (ev.type === "exit") {
-        setAlertZone((a) => (a?.id === ev.zone.id ? null : a));
+        // A red alert stays until it's tapped: GPS near a building jumps, and three readings outside used to close it in 3 seconds.
+        setAlertZone((a) => (a?.id === ev.zone.id && a.kind !== "red_zone" ? null : a));
         setWayOut(null);
       }
     }

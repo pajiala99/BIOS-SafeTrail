@@ -4,7 +4,7 @@ import MapView from "../components/MapView";
 import { CostPanel, IncidentPanel, IncidentRow, LoginCard, PassScanner, RoutingRiver, TallyCard, useOpsFeed, WeatherPanel } from "../components/ops";
 import { Explain, ExplainToggle, useToast } from "../components/ui";
 import { api } from "../lib/api";
-import { KIND_LABEL, RISK_SHORT, riskText } from "../lib/format";
+import { KIND_LABEL, noun, RISK_SHORT, riskText } from "../lib/format";
 import { ZoneIcon } from "../components/icons";
 import { getRoleToken, setRoleToken } from "../lib/session";
 import type { Dot, RouteSummary, WeatherSection } from "../lib/types";
@@ -53,7 +53,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
         token,
         body: { route_id: routeId, kind: zk.kind, severity: zk.severity, polygon: { type: "Polygon", coordinates: [[...draftPts, draftPts[0]]] }, note: zk.note || null, expires_in_min: zk.expires || null },
       });
-      toast(`Zone published · sent to ${r.phones_notified} phones · translations on the way`, "ok");
+      toast(`Zone published · sent to ${r.phones_notified} ${noun(r.phones_notified, "phone")} · translations on the way`, "ok");
       setDraw(null);
       setForm(false);
       setZk({ ...zk, note: "" });
@@ -127,7 +127,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
         </select>
         <div className="flex flex-wrap gap-1.5 text-sm">
           <span className="chip bg-white/10 text-night-text">{counts.trail} on trail</span>
-          <span className={`chip ${counts.open ? "bg-danger text-white" : "bg-white/10 text-night-text"}`}>{counts.open} open incidents</span>
+          <span className={`chip ${counts.open ? "bg-danger text-white" : "bg-white/10 text-night-text"}`}>{counts.open} {noun(counts.open, "open incident")}</span>
           {counts.crowd > 0 && <span className="chip bg-gold text-ink">{counts.crowd} crowd alert</span>}
           {counts.quiet > 0 && <span className="chip bg-gold text-ink">{counts.quiet} quiet</span>}
           <span className={`chip ${feed.connected ? "bg-safe text-white" : "bg-white/10 text-night-text"}`}>{feed.connected ? "● Live" : "Reconnecting…"}</span>

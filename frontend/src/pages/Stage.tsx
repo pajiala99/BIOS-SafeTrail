@@ -92,9 +92,9 @@ export default function Stage() {
         </div>
       </div>
       <aside className="flex w-[34%] min-w-[340px] flex-col gap-3 overflow-y-auto border-l border-night-line p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex gap-1 rounded-full bg-night-surface p-1 text-sm font-semibold">
-            {(["join", "break", "responder"] as const).map((k) => <button key={k} onClick={() => setQr(qr === k ? null : k)} className={`rounded-full px-3 py-1 capitalize ${qr === k ? "bg-white text-ink" : ""}`}>{k === "join" ? "Join" : k === "break" ? "Break it" : "Responder"}</button>)}
+            {(["join", "break", "responder"] as const).map((k) => <button key={k} onClick={() => setQr(qr === k ? null : k)} className={`whitespace-nowrap rounded-full px-3 py-1 capitalize ${qr === k ? "bg-white text-ink" : ""}`}>{k === "join" ? "Join" : k === "break" ? "Break it" : "Responder"}</button>)}
           </div>
           <div className="flex gap-2"><button className="btn-dark min-h-[36px] px-2" title={sound ? "Sound on" : "Sound off: tap to allow the cheer"} onClick={toggleSound}>{sound ? <Volume2 size={16} /> : <VolumeX size={16} />}</button><ExplainToggle dark /><button className="btn-dark min-h-[36px] px-2" title="Full screen" onClick={() => document.documentElement.requestFullscreen?.()}><Maximize2 size={16} /></button></div>
         </div>

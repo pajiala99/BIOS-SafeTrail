@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { LoginCard } from "../components/ops";
 import { HoldButton, Spinner, useToast } from "../components/ui";
 import { api } from "../lib/api";
+import { noun } from "../lib/format";
 import { getRoleToken } from "../lib/session";
 import type { RoundState } from "../lib/types";
 
@@ -80,7 +81,7 @@ export default function StageControl() {
     }
     try {
       const r = await api<any>("/stage/scenario", { token, body: { action, ...pos } });
-      const msg = r.message ?? (r.zone ? `Zone ${r.zone.id} published` : r.check_id ? `Safety check sent to ${r.targets} phones` : r.ok === false ? r.message : "Done");
+      const msg = r.message ?? (r.zone ? `Zone ${r.zone.id} published` : r.check_id ? `Safety check sent to ${r.targets} ${noun(r.targets, "phone")}` : r.ok === false ? r.message : "Done");
       setLast(msg);
       toast(msg, r.ok === false ? "warn" : "ok");
     } catch (e: any) {

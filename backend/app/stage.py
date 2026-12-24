@@ -121,7 +121,7 @@ def flag_csed(s: Session, actor: str = "responder") -> dict:
         data = publish_zone(s, z, actor)
     phones = sum(1 for _ in s.exec(select(Trip.id).where(Trip.route_id == CSED_ROUTE, Trip.sharing == True,  # noqa: E712
                                                          Trip.kind == "tourist", Trip.status != "ended")).all())
-    return {"zone": data, "phones_notified": phones, "message": f"CSED block is a red zone · sent to {phones} phones"}
+    return {"zone": data, "phones_notified": phones, "message": f"CSED block is a red zone · sent to {phones} {'phone' if phones == 1 else 'phones'}"}
 
 
 def clear_csed(s: Session, actor: str = "responder") -> dict:

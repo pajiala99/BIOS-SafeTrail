@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import type { Lang } from "./types";
 
 const en = {
@@ -537,15 +538,20 @@ const dicts: Record<Lang, Record<Key, string>> = { en, hi };
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string };
 const I18n = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (k) => en[k] });
 
+/** These screens are written in English only, so the parts they share with the tourist's app stay in English too. */
+const ENGLISH_ONLY = /^\/(r|jr|stage|break|benchmark)(\/|$)/;
+
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem("st_lang") as Lang) || (navigator.language.startsWith("hi") ? "hi" : "en"));
+  const { pathname } = useLocation();
+  const [chosen, setChosen] = useState<Lang>(() => (localStorage.getItem("st_lang") as Lang) || (navigator.language.startsWith("hi") ? "hi" : "en"));
+  const lang = ENGLISH_ONLY.test(pathname) ? "en" : chosen;
   useEffect(() => { document.documentElement.lang = lang; }, [lang]); // so a screen reader picks the right voice
   const value = useMemo<Ctx>(
     () => ({
       lang,
       setLang: (l) => {
         localStorage.setItem("st_lang", l);
-        setLangState(l);
+        setChosen(l);
       },
       t: (k, vars) => {
         let s: string = dicts[lang][k] ?? k;

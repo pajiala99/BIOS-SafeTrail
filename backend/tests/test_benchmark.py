@@ -40,10 +40,23 @@ def test_bench_context_adds_nonce_and_forces_tier():
     assert jobs.with_nonce(msgs, "") is msgs
 
 
-def test_benchmark_endpoint_reports_not_run(monkeypatch, tmp_path):
-    from app import config
+def test_what_is_not_there_is_reported_as_missing(monkeypatch, tmp_path):
+    """A benchmark that hasn't run, and files that aren't in the built app (it used to answer those with the page)."""
+    from app import config, main
     from app.main import app
 
     monkeypatch.setattr(config, "REPO_DIR", tmp_path)
-    r = TestClient(app).get("/api/benchmark")
+    client = TestClient(app)
+    r = client.get("/api/benchmark")
     assert r.status_code == 200 and r.json()["status"] == "not_run"
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "index-new.js").write_text("1")
+    (tmp_path / "index.html").write_text("<title>SafeTrail</title>")
+    monkeypatch.setattr(main, "DIST", tmp_path)
+    for page in ("/", "/t/new", "/f/a_family-token"):
+        r = client.get(page)
+        assert r.status_code == 200 and "SafeTrail" in r.text and r.headers["cache-control"] == "no-cache", page
+    assert "immutable" in client.get("/assets/index-new.js").headers["cache-control"]
+    for gone in ("/assets/index-old.js", "/robots.txt"):
+        assert client.get(gone).status_code == 404, gone

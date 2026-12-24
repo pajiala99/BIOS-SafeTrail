@@ -21,6 +21,10 @@ from .seeddata import seed_db
 
 logging.basicConfig(level=logging.INFO)
 DIST = REPO_DIR / "frontend" / "dist"
+# Files in assets/ have a build hash in their name, so a browser may keep them for good. It asks again for everything
+# else (the page, the service worker), so a new build is picked up at once.
+KEEP = {"Cache-Control": "public, max-age=31536000, immutable"}
+FRESH = {"Cache-Control": "no-cache"}
 
 
 @asynccontextmanager
@@ -94,5 +98,7 @@ def spa(path: str):
         return {"message": "Backend is running. Build the app with `npm run build` in frontend/ to serve it here."}
     f = (DIST / path).resolve()
     if path and f.is_file() and DIST.resolve() in f.parents:
-        return FileResponse(f)
-    return FileResponse(DIST / "index.html")
+        return FileResponse(f, headers=KEEP if path.startswith("assets/") else FRESH)
+    if "." in path.rsplit("/", 1)[-1]:  # a file that isn't there, like an old build's script: never answer with the page
+        raise HTTPException(404)
+    return FileResponse(DIST / "index.html", headers=FRESH)

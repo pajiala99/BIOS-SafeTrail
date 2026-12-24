@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { inr } from "../lib/format";
+import { inr, noun } from "../lib/format";
 import type { RoundSummary } from "../lib/types";
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -88,7 +88,7 @@ export function RoundRecap({ r, next, usdInr }: { r: RoundSummary; next: number;
     ["Help accepted", String(r.accepted)],
     ["\"I'm safe\" answers", String(r.safe)],
     ["Tricks caught", `${r.tricks_caught}/${r.tricks}`],
-    ["AI cost", `${cost}${r.ai_calls ? ` · ${r.ai_calls} calls` : ""}`],
+    ["AI cost", `${cost}${r.ai_calls ? ` · ${r.ai_calls} ${noun(r.ai_calls, "call")}` : ""}`],
   ];
   return (
     <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6">

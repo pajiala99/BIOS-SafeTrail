@@ -2,7 +2,7 @@ import { BrowserQRCodeReader, type IScannerControls } from "@zxing/browser";
 import { Check, CheckCircle2, ChevronDown, ChevronRight, ExternalLink, FileText, KeyRound, Link2, ShieldAlert, ShieldCheck, Smartphone, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, connectEvents } from "../lib/api";
-import { ago, clock, duration, hm, inr, KIND_LABEL, RISK_SHORT, riskText, usd } from "../lib/format";
+import { ago, clock, duration, hm, inr, KIND_LABEL, noun, RISK_SHORT, riskText, usd } from "../lib/format";
 import { Bandage, Users } from "lucide-react";
 import { SosKindIcon, WarnIcon, WeatherIcon } from "./icons";
 import { setRoleToken } from "../lib/session";
@@ -244,7 +244,7 @@ export function WeatherPanel({ weather, onLocate, onDrawZone }: { weather: Weath
           )}
         </div>
       ) : (
-        <p className="mt-2 text-xs text-muted">{warned ? `${warned} of ${weather.sections.length} sections have warnings. Tap one for details.` : "No weather warnings on this route."}</p>
+        <p className="mt-2 text-xs text-muted">{warned ? `${warned} of ${weather.sections.length} ${noun(weather.sections.length, "section")} ${noun(warned, "has", "have")} warnings. Tap one for details.` : "No weather warnings on this route."}</p>
       )}
       <Explain id="weather" />
       <p className="mt-1 text-[10px] text-muted">{weather.attribution}</p>
@@ -338,10 +338,10 @@ export function CostPanel({ token, aiTick, dark }: { token: string; aiTick: numb
       )}
       <div className="grid grid-cols-2 gap-3">
         <Stat label="AI cost today" value={usd(s.cost_usd)} sub={inr(s.cost_usd, s.usd_inr)} dark={dark} />
-        <Stat label="AI calls" value={String(s.ok_calls)} sub={`${s.errors} errors`} dark={dark} />
-        <Stat label="Cost per monitored trip" value={usd(s.cost_per_trip_usd, 6)} sub={`${s.trips_started} trips`} dark={dark} />
-        <Stat label="Cost per emergency" value={usd(s.cost_per_emergency_usd, 6)} sub={`${s.incidents} incidents`} dark={dark} />
-        <Stat label="Served from Prune cache" value={pct(s.cache_hits, s.ok_calls)} sub={`${s.cache_hits} calls`} dark={dark} />
+        <Stat label="AI calls" value={String(s.ok_calls)} sub={`${s.errors} ${noun(s.errors, "error")}`} dark={dark} />
+        <Stat label="Cost per monitored trip" value={usd(s.cost_per_trip_usd, 6)} sub={`${s.trips_started} ${noun(s.trips_started, "trip")}`} dark={dark} />
+        <Stat label="Cost per emergency" value={usd(s.cost_per_emergency_usd, 6)} sub={`${s.incidents} ${noun(s.incidents, "incident")}`} dark={dark} />
+        <Stat label="Served from Prune cache" value={pct(s.cache_hits, s.ok_calls)} sub={`${s.cache_hits} ${noun(s.cache_hits, "call")}`} dark={dark} />
         <Stat label="Routed to a cheaper model" value={pct(s.routed, s.ok_calls)} sub={`${s.escalations} escalations`} dark={dark} />
         <Stat label="Standard-text fallbacks" value={String(s.template_fallbacks)} sub="AI never blocks safety" dark={dark} />
         <Stat label="Invented facts rejected" value={String(s.validator_rejections)} sub="by our validators" dark={dark} />
@@ -532,9 +532,9 @@ export function IncidentPanel({ id, token, lastEvt, onClose, compact }: { id: nu
         {tab === "details" ? (
           <>
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-white p-2"><p className="font-display text-4xl font-bold leading-none">{d.people_total}</p><p className="text-xs text-muted">people</p></div>
-              <div className="rounded-xl bg-danger/10 p-2"><p className="font-display text-4xl font-bold leading-none text-danger">{d.injured_total}</p><p className="text-xs text-muted">injury reports</p></div>
-              <div className="rounded-xl bg-white p-2"><p className="font-display text-4xl font-bold leading-none">{d.member_count}</p><p className="text-xs text-muted">SOS ({d.trip_count} groups)</p></div>
+              <div className="rounded-xl bg-white p-2"><p className="font-display text-4xl font-bold leading-none">{d.people_total}</p><p className="text-xs text-muted">{noun(d.people_total, "person", "people")}</p></div>
+              <div className="rounded-xl bg-danger/10 p-2"><p className="font-display text-4xl font-bold leading-none text-danger">{d.injured_total}</p><p className="text-xs text-muted">{noun(d.injured_total, "injury report")}</p></div>
+              <div className="rounded-xl bg-white p-2"><p className="font-display text-4xl font-bold leading-none">{d.member_count}</p><p className="text-xs text-muted">SOS ({d.trip_count} {noun(d.trip_count, "group")})</p></div>
             </div>
             <Explain id="counts" />
             {d.flags.filter((f) => FLAG_LABEL[f]).length > 0 && <div className="flex flex-wrap gap-1.5">{d.flags.filter((f) => FLAG_LABEL[f]).map((f) => <span key={f} className="chip bg-[#6B3E8E]/10 text-[#6B3E8E]"><ShieldAlert size={12} />{FLAG_LABEL[f]}</span>)}</div>}
@@ -560,7 +560,7 @@ export function IncidentPanel({ id, token, lastEvt, onClose, compact }: { id: nu
               <div className="mt-1 space-y-2">
                 {d.sos.map((s) => (
                   <div key={s.client_id} className={`rounded-xl border border-line p-3 text-sm ${s.cancelled_at ? "opacity-50" : ""}`}>
-                    <div className="flex items-center gap-2"><SosKindIcon kind={s.kind} size={18} /><b>{s.trip_label}</b><span className="text-muted">{s.name}</span><span className="ml-auto chip bg-black/5">{s.people_bucket} ppl</span></div>
+                    <div className="flex items-center gap-2"><SosKindIcon kind={s.kind} size={18} /><b>{s.trip_label}</b><span className="text-muted">{s.name}</span><span className="ml-auto chip bg-black/5">{s.people_bucket} {s.people_bucket === "1" ? "person" : "people"}</span></div>
                     {s.note_text && <p className="mt-1">“{showOrig || d.type === "cluster" ? s.note_text : d.report?.translated_note || s.note_text}”</p>}
                     <p className="mt-1 text-xs text-muted">{clock(s.created_at_device)} pressed · received {clock(s.received_at_server)}{s.delay_s > 5 ? ` (delay ${duration(s.delay_s)})` : ""} · via {s.channel} · ±{Math.round(s.accuracy_m)} m{s.cancelled_at ? " · cancelled" : ""}</p>
                     {s.flags.filter((f) => FLAG_LABEL[f]).length > 0 && <div className="mt-1 flex flex-wrap gap-1">{s.flags.filter((f) => FLAG_LABEL[f]).map((f) => <span key={f} className="chip bg-[#6B3E8E]/10 text-[#6B3E8E]">{FLAG_LABEL[f]}</span>)}</div>}

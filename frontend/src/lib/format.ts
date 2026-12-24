@@ -14,6 +14,9 @@ export function ago(ts: number | null | undefined, lang: Lang = "en"): string {
   return Math.floor(s / 3600) + w.h;
 }
 
+/** The right form of a word for a count: noun(1, "trip") is "trip", noun(2, "trip") is "trips". */
+export const noun = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
+
 export function clock(ts: number | null | undefined): string {
   if (!ts) return "–";
   return new Date(ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });

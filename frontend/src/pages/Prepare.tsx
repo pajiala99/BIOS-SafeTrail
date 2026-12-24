@@ -51,7 +51,7 @@ export default function Prepare() {
   };
 
   const items = [
-    { label: t("prep_pack"), done: !!bundle, sub: bundle ? t(bundle.pack.source === "ai" ? "pack_ai_route" : "pack_std_wait") : undefined },
+    { label: t("prep_pack"), done: !!bundle, sub: bundle ? t(bundle.pack.source === "ai" ? "pack_ai_route" : bundle.pack.pending ? "pack_std_wait" : "pack_std") : undefined },
     { label: t("prep_map"), done: !!bundle, sub: bundle ? t("n_help_points", { n: bundle.route.help_points.length }) : undefined },
     { label: t("prep_zones"), done: !!bundle, sub: bundle ? t("n_active", { n: bundle.route.zones.length }) : undefined },
     { label: t("prep_pass"), done: !!bundle },

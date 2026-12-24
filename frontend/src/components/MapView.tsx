@@ -287,7 +287,7 @@ export default function MapView(p: Props) {
       {!!p.crowd?.points.length && (
         <div className={`card pointer-events-none absolute z-10 w-44 px-3 py-2 shadow-float ${p.legendClass ?? "bottom-8 left-3"}`}>
           <p className="font-display text-xl font-bold leading-none text-ink">{t("crowd_map")}{p.crowd.simulated ? ` · ${t("crowd_sim")}` : ""}</p>
-          <p className="text-xs text-muted">{t("crowd_people", { n: p.crowd.people })}</p>
+          <p className="text-xs text-muted">{p.crowd.people === 1 ? t("crowd_person") : t("crowd_people", { n: p.crowd.people })}</p>
           <div className="mt-1.5 h-2 rounded-full" style={{ background: "linear-gradient(90deg,#22C55E,#FACC15,#F59E0B,#EA580C,#D93025)" }} />
           <div className="mt-0.5 flex justify-between text-[10px] font-semibold text-muted"><span>{t("crowd_low")}</span><span>{t("crowd_mid")}</span><span>{t("crowd_high")}</span></div>
         </div>

@@ -161,10 +161,11 @@ def ui_templates(lang: str) -> dict:
 
 def trip_pack(s: Session, trip: Trip) -> dict:
     """The safety pack in the trip's language; the standard one while the AI version is being written."""
+    from .ai.prune_client import configured
     pack = features.current_pack(s, trip.route_id, trip.language, trip.profile_bucket)
     if pack["pending"]:
         spawn(features.build_pack(trip.route_id, trip.language, trip.profile_bucket))
-    return pack
+    return {**pack, "pending": pack["pending"] and configured("ops")}  # without AI keys no other version is coming
 
 
 @router.get("/weather")

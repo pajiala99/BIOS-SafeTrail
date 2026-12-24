@@ -111,5 +111,6 @@ def test_api_requires_the_right_tokens(s):
     hi = templates("hi")
     assert r["trip"]["language"] == "hi" and r["templates"]["kind"] == hi["kind"] and r["templates"]["sky"]["0"] == hi["sky"]["0"]
     assert r["pack"]["content"]["briefing"][0] == pack_template(t.route_id, "hi", "standard")["briefing"][0]
+    assert r["pack"]["pending"] is False  # there are no AI keys here, so the phone must not promise an AI version
     v = c.post("/api/passes/verify", json={"qr": up.json()["pass_qr"], "zone_id": "Z-SKM-R1"}).json()
     assert v["valid"] and v["zone_ok"] is False

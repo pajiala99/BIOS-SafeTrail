@@ -81,7 +81,7 @@ was ever committed.
 ## Run it (one origin, one port)
 Clone into a **short path** (Windows: `C:\Users\<you>\safetrail`).
 
-**macOS / Linux, one command:** `bash scripts/run_local.sh` (checks Python 3.10+ and Node 18+, builds, installs, starts http://localhost:8000 and opens the browser). Windows:
+**macOS / Linux, one command:** `bash scripts/run_local.sh` (checks Python 3.10+ and Node 22.12+, builds, installs, starts http://localhost:8000 and opens the browser). Windows:
 
 ```bash
 cd frontend

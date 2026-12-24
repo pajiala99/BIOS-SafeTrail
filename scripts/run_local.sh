@@ -33,7 +33,8 @@ for c in python3.13 python3.12 python3.11 python3.10 python3; do
 done
 [ -n "$PY" ] || fail "Python 3.10 or newer is needed. Install it from https://www.python.org/downloads/ (or: brew install python@3.12), then run this again."
 command -v node >/dev/null 2>&1 || fail "Node.js is needed. Install the LTS version from https://nodejs.org (or: brew install node), then run this again."
-[ "$(node -p 'process.versions.node.split(".")[0]')" -ge 18 ] || fail "Node.js 18 or newer is needed (you have $(node -v)). Install the LTS version from https://nodejs.org."
+# The build tool (Vite 8) needs Node 22.12 or newer, or 20.19 and later in the 20 line.
+[ "$(node -p 'const [a, b] = process.versions.node.split(".").map(Number); a > 22 || (a === 22 && b >= 12) || (a === 20 && b >= 19)')" = true ] || fail "Node.js 22.12 or newer is needed (you have $(node -v)). Install the LTS version from https://nodejs.org."
 
 say "Building the app (frontend)"
 (cd frontend && npm install --no-audit --no-fund --loglevel=error && npm run build --silent)

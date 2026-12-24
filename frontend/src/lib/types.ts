@@ -106,6 +106,8 @@ export type Templates = {
   kind: Record<string, string>;
   phrases: Record<string, string>;
   ui: Record<string, string>;
+  sky?: Record<string, string>; // the weather in words, by WMO code
+  this_area?: string;
   message_to_group: string;
   weather?: Record<string, string>;
 };

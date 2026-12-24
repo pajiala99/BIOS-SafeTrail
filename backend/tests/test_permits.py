@@ -9,9 +9,11 @@ from sqlmodel import select
 
 from app import core, permits
 from app.ai import features
+from app.ai.templates import pack_template
 from app.ai.validators import validate_permit
 from app.models import EventLog, LlmCall, Pass, PermitRecord
 from app.security import verify_pass
+from app.seeddata import templates
 
 
 def _trip(s, route="sikkim"):
@@ -102,5 +104,12 @@ def test_api_requires_the_right_tokens(s):
     up = c.post(f"/api/passes/{ps.id}/upgrade", json={"trip_id": t.id, "record_id": r["permit"]["record_id"]}, headers=h)
     assert up.status_code == 200 and up.json()["pass"]["kyc_level"] == "verified"
     assert c.post(f"/api/passes/{ps.id}/revoke", json={"reason": "x"}, headers=h).status_code == 401  # tourists can't revoke
+    # switching language during a trip: the pack and the standard texts come back in the new one
+    assert c.post(f"/api/trips/{t.id}/language", json={"language": "hi"}).status_code == 401
+    assert c.post(f"/api/trips/{t.id}/language", json={"language": "xx"}, headers=h).status_code == 422
+    r = c.post(f"/api/trips/{t.id}/language", json={"language": "hi"}, headers=h).json()
+    hi = templates("hi")
+    assert r["trip"]["language"] == "hi" and r["templates"]["kind"] == hi["kind"] and r["templates"]["sky"]["0"] == hi["sky"]["0"]
+    assert r["pack"]["content"]["briefing"][0] == pack_template(t.route_id, "hi", "standard")["briefing"][0]
     v = c.post("/api/passes/verify", json={"qr": up.json()["pass_qr"], "zone_id": "Z-SKM-R1"}).json()
     assert v["valid"] and v["zone_ok"] is False

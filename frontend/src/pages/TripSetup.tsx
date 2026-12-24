@@ -2,7 +2,7 @@ import { ArrowLeft, Check, Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/ui";
-import { api } from "../lib/api";
+import { api, isNetworkError } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { setSession } from "../lib/session";
 import type { RouteSummary, TripCreated } from "../lib/types";
@@ -25,7 +25,7 @@ export default function TripSetup() {
     api<RouteSummary[]>("/routes").then((r) => {
       setRoutes(r);
       if (!f.route && r.length) up("route", r.find((x) => x.id === "kedarnath")?.id ?? r[0].id);
-    }).catch(() => toast("Can't reach the server. Check your connection.", "danger"));
+    }).catch(() => toast(t("e_server"), "danger"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -44,7 +44,7 @@ export default function TripSetup() {
       setSession({ ...r, started: false });
       nav("/t/prepare");
     } catch (e: any) {
-      toast(e.message ?? "Something went wrong", "danger");
+      toast(isNetworkError(e) ? t("e_server") : e.message, "danger");
     } finally {
       setBusy(false);
     }
@@ -75,9 +75,9 @@ export default function TripSetup() {
           <div>
             <span className="label">{t("group_size")}</span>
             <div className="mt-1 flex items-center gap-3">
-              <button className="btn-ghost w-12 px-0" onClick={() => up("group", Math.max(1, f.group - 1))} aria-label="minus"><Minus /></button>
+              <button className="btn-ghost w-12 px-0" onClick={() => up("group", Math.max(1, f.group - 1))} aria-label={t("fewer")}><Minus /></button>
               <span className="w-10 text-center text-2xl font-bold">{f.group}</span>
-              <button className="btn-ghost w-12 px-0" onClick={() => up("group", Math.min(50, f.group + 1))} aria-label="plus"><Plus /></button>
+              <button className="btn-ghost w-12 px-0" onClick={() => up("group", Math.min(50, f.group + 1))} aria-label={t("more")}><Plus /></button>
             </div>
           </div>
           <div>

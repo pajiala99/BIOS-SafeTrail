@@ -8,7 +8,7 @@ export function LangSwitch({ dark }: { dark?: boolean }) {
   return (
     <div className={`flex rounded-full border p-0.5 text-sm font-semibold ${dark ? "border-night-line bg-night-surface" : "border-line bg-white"}`}>
       {(["en", "hi"] as const).map((l) => (
-        <button key={l} onClick={() => setLang(l)} className={`rounded-full px-3 py-1.5 ${lang === l ? (dark ? "bg-night-text text-ink" : "bg-ink text-white") : dark ? "text-night-text/70" : "text-muted"}`}>
+        <button key={l} lang={l} aria-label={l === "en" ? "English" : "हिंदी"} aria-pressed={lang === l} onClick={() => setLang(l)} className={`rounded-full px-3 py-1.5 ${lang === l ? (dark ? "bg-night-text text-ink" : "bg-ink text-white") : dark ? "text-night-text/70" : "text-muted"}`}>
           {l === "en" ? "EN" : "हिं"}
         </button>
       ))}
@@ -31,7 +31,7 @@ export default function Welcome() {
     <div className="min-h-full bg-night-bg text-night-text">
       <div className="mx-auto flex min-h-full max-w-lg flex-col px-5 pb-8 pt-5">
         <div className="flex items-center justify-between">
-          <p className="text-sm text-night-text/70">Treks · Pilgrimages · National parks</p>
+          <p className="text-sm text-night-text/70">{t("places")}</p>
           <LangSwitch dark />
         </div>
         <h1 className="mt-8 text-7xl text-white">SafeTrail</h1>

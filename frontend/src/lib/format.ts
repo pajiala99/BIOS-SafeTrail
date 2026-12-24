@@ -1,9 +1,17 @@
-export function ago(ts: number | null | undefined, now = Date.now() / 1000): string {
-  if (!ts) return "never";
-  const s = Math.max(0, Math.round(now - ts));
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  return `${Math.floor(s / 3600)} h ago`;
+import type { Lang } from "./types";
+
+const AGO = {
+  en: { never: "never", s: "s ago", min: " min ago", h: " h ago" },
+  hi: { never: "कभी नहीं", s: " सेकंड पहले", min: " मिनट पहले", h: " घंटे पहले" },
+};
+
+export function ago(ts: number | null | undefined, lang: Lang = "en"): string {
+  const w = AGO[lang];
+  if (!ts) return w.never;
+  const s = Math.max(0, Math.round(Date.now() / 1000 - ts));
+  if (s < 60) return s + w.s;
+  if (s < 3600) return Math.floor(s / 60) + w.min;
+  return Math.floor(s / 3600) + w.h;
 }
 
 export function clock(ts: number | null | undefined): string {

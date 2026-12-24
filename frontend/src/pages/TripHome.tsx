@@ -11,7 +11,7 @@ import { ago, riskText } from "../lib/format";
 import { WeatherIcon, ZoneIcon } from "../components/icons";
 import { distanceToPolygon, fmtDistance, haversine, nearest, nearestSegmentName, safeWayOut } from "../lib/geo";
 import { Geofence } from "../lib/geofence";
-import { useT } from "../lib/i18n";
+import { useT, type Key } from "../lib/i18n";
 import { flush, kv, onQueueChange, pingQueue, queueSos, sosStore, type QueuedSos } from "../lib/offline";
 import { getBundle, getSession, setBundle, setSession } from "../lib/session";
 import { ackChime, askNotify, cautionChime, dangerAlert, notify, soundReady, speak, startSiren, stopSiren, unlockAudio, vibrate } from "../lib/signals";
@@ -185,6 +185,22 @@ export default function TripHome() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // switched language during the trip: the pack and the standard texts again, in the new one (offline: once back online)
+  const [langTry, setLangTry] = useState(0);
+  useEffect(() => {
+    if (!bundle || !online || bundle.trip.language === lang) return;
+    let again: number | undefined;
+    api<Pick<StartBundle, "trip" | "pack" | "templates">>(`/trips/${tripId}/language`, { token, body: { language: lang } })
+      .then(async (r) => {
+        const next = { ...((await getBundle()) ?? bundle), ...r };
+        await setBundle(next);
+        setB(next);
+        setPack(r.pack);
+      })
+      .catch(() => { again = window.setTimeout(() => setLangTry((n) => n + 1), 5000); }); // keep the old texts until then
+    return () => clearTimeout(again);
+  }, [bundle, lang, online, langTry]);
+
   // upgrade the template pack to the AI pack when it's ready
   useEffect(() => {
     if (!bundle || !pack || pack.source === "ai" || !online) return;
@@ -252,7 +268,7 @@ export default function TripHome() {
       } else if (e.type === "weather.updated") {
         if (d.route_id === routeIdRef.current && d.weather?.available) saveWeather(d.weather);
       } else if (e.type === "stage.reset") {
-        toast("The demo was reset. Thanks for trying SafeTrail!");
+        toast(t("demo_reset"));
         setSession(null);
         nav("/");
       }
@@ -347,7 +363,7 @@ export default function TripHome() {
       flushNow();
     };
     if (found) apply(found);
-    else api(`/checkpoints/${cp}`).then(apply).catch(() => toast("Unknown checkpoint", "warn"));
+    else api(`/checkpoints/${cp}`).then(apply).catch(() => toast(t("e_checkpoint"), "warn"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bundle]);
 
@@ -365,7 +381,7 @@ export default function TripHome() {
   };
 
   const cancelSos = async (s: QueuedSos) => {
-    if (s.status === "received") await api(`/sos/${s.client_id}/cancel`, { token, body: {} }).catch(() => toast("Couldn't cancel while offline", "warn"));
+    if (s.status === "received") await api(`/sos/${s.client_id}/cancel`, { token, body: {} }).catch(() => toast(t("e_cancel"), "warn"));
     await sosStore.put({ ...s, status: "cancelled" });
     setStatusId(null);
     refreshQueue();
@@ -405,7 +421,7 @@ export default function TripHome() {
     if (!f) return toast(t("no_gps"), "warn");
     const w = safeWayOut(f.lat, f.lon, z.polygon);
     setWayOut(w.path);
-    toast(`${fmtDistance(w.distance)} ${w.dir}`, "ok");
+    toast(`${fmtDistance(w.distance)} ${t(`dir_${w.dir}` as Key)}`, "ok");
   };
 
   const toggleSharing = async () => {
@@ -433,7 +449,7 @@ export default function TripHome() {
       const r = await api(`/trips/${tripId}/end`, { token, body: {} });
       setEnded(r.pings_deleted_after);
     } catch (e: any) {
-      toast(e.message ?? "Couldn't end the trip while offline", "warn");
+      toast(isNetworkError(e) ? t("e_end") : e.message, "warn");
     }
   };
 
@@ -591,10 +607,10 @@ export default function TripHome() {
           <div className="card p-4 shadow-float">
             <div className="flex items-start justify-between gap-2">
               <p className="text-lg font-bold"><ZoneIcon kind={zoneCard.kind} size={20} className="-mt-0.5 mr-1.5 inline" />{zoneText(zoneCard, lang, bundle).title}</p>
-              <button onClick={() => setZoneCard(null)} className="grid h-9 w-9 place-items-center rounded-full bg-black/5"><X size={16} /></button>
+              <button onClick={() => setZoneCard(null)} aria-label={t("close")} className="grid h-9 w-9 place-items-center rounded-full bg-black/5"><X size={16} /></button>
             </div>
             <p className="mt-1">{zoneText(zoneCard, lang, bundle).body}</p>
-            {me && <p className="mt-2 text-sm font-semibold text-muted">{inside.includes(zoneCard.id) ? "You are inside this zone" : `${fmtDistance(distanceToPolygon(me.lat, me.lon, zoneCard.polygon))} away`}</p>}
+            {me && <p className="mt-2 text-sm font-semibold text-muted">{inside.includes(zoneCard.id) ? t("zone_inside") : t("zone_away", { d: fmtDistance(distanceToPolygon(me.lat, me.lon, zoneCard.polygon)) })}</p>}
             <button className="btn-primary mt-3 w-full" onClick={() => showWayOut(zoneCard)}><Navigation size={18} /> {t("show_way_back")}</button>
           </div>
         </div>
@@ -603,7 +619,7 @@ export default function TripHome() {
       {crowd && (
         <div className="absolute inset-x-3 z-30 mx-auto max-w-lg animate-slideup" style={{ bottom: SHEET_PEEK + 12 }}>
           <div className="rounded-2xl bg-caution p-4 text-white shadow-float">
-            <div className="flex items-start justify-between"><p className="flex items-center gap-2 text-lg font-bold"><Users size={20} />{t("crowd_title")}</p><button onClick={() => setCrowd(null)}><X /></button></div>
+            <div className="flex items-start justify-between"><p className="flex items-center gap-2 text-lg font-bold"><Users size={20} />{t("crowd_title")}</p><button onClick={() => setCrowd(null)} aria-label={t("close")}><X /></button></div>
             <p className="mt-1">{crowd.message}</p>
             <div className="mt-3 flex gap-2">
               <button className="btn flex-1 bg-white text-ink" onClick={() => { setCrowd(null); setTimeout(() => { cautionChime(); toast(t("crowd_title") + "?", "warn"); }, crowd.wait * 60000); toast(t("remind_me", { m: crowd.wait }), "ok"); }}>{t("remind_me", { m: crowd.wait })}</button>
@@ -616,7 +632,7 @@ export default function TripHome() {
       {/* SOS */}
       <div className="absolute right-4 z-30" style={{ bottom: SHEET_PEEK + 16 }}>
         <HoldButton onDone={() => { unlockAudio(); setOverlay("sos"); }} label={t("sos_hold")} className="grid h-24 w-24 place-items-center rounded-full bg-danger text-white shadow-float">
-          <div className="text-center leading-tight"><p className="text-2xl font-extrabold">SOS</p><p className="text-[11px] font-semibold opacity-90">hold</p></div>
+          <div className="text-center leading-tight"><p className="text-2xl font-extrabold">SOS</p><p className="text-[11px] font-semibold">{t("hold")}</p></div>
         </HoldButton>
       </div>
 
@@ -625,7 +641,7 @@ export default function TripHome() {
           <div className="min-w-0">
             <p className="eyebrow">{t("nearest_help")}</p>
             <p className="truncate font-display text-2xl font-bold leading-tight">{nh ? `${nh.item.name}` : "—"}</p>
-            <p className="text-sm text-muted">{nh ? fmtDistance(nh.d) : gps === "waiting" ? "Finding you…" : ""}</p>
+            <p className="text-sm text-muted">{nh ? fmtDistance(nh.d) : gps === "waiting" ? t("finding") : ""}</p>
           </div>
           {nh && <button className="btn-ghost shrink-0" onClick={() => setGuide(nh.item)}><Navigation size={18} /> {t("guide_me")}</button>}
         </div>
@@ -633,11 +649,11 @@ export default function TripHome() {
           <button onClick={() => setOverlay("weather")} className="card mt-3 flex w-full items-center gap-3 p-3 text-left">
             <WeatherIcon code={wsec.now.code} size={32} strokeWidth={1.75} className="shrink-0 text-ink" />
             <div className="min-w-0 flex-1">
-              <p className="font-bold">{Math.round(wsec.now.temp_c)}° · {wsec.now.desc}</p>
+              <p className="font-bold">{Math.round(wsec.now.temp_c)}° · {bundle.templates.sky?.[wsec.now.code] ?? wsec.now.desc}</p>
               <p className={`truncate text-sm ${wsec.level === "danger" ? "text-danger" : wsec.level === "warn" ? "text-caution" : "text-muted"}`}>
                 {wsec.risks[0] ? riskText(bundle.templates.weather, wsec.risks[0].key, wsec.risks[0].value) : bundle.templates.weather?.none}
               </p>
-              <p className="text-xs text-muted">{weather?.stale || !online ? t("last_update") : t("updated")} {ago(weather?.fetched_at)} · Open-Meteo</p>
+              <p className="text-xs text-muted">{weather?.stale || !online ? t("last_update") : t("updated")} {ago(weather?.fetched_at, lang)} · Open-Meteo</p>
             </div>
           </button>
         )}
@@ -668,7 +684,7 @@ export default function TripHome() {
           </div>
         )}
         <div className="mt-5 space-y-2">
-          <div className="flex items-center justify-between"><span className="flex items-center gap-2 font-semibold"><Languages size={18} /> Language</span><LangSwitch /></div>
+          <div className="flex items-center justify-between"><span className="flex items-center gap-2 font-semibold"><Languages size={18} /> {t("language")}</span><LangSwitch /></div>
           <button className="btn-ghost w-full" onClick={toggleSharing}>{sharing ? t("stop_sharing") : t("resume_sharing")}</button>
           <button className={`btn w-full ${demo ? "bg-[#6B3E8E] text-white" : "btn-ghost"}`} onClick={() => (demo ? backToGps() : setDemo(true))}>{demo ? t("use_real_gps") : t("demo_location")}</button>
           <button className="btn-ghost w-full text-danger" onClick={() => setOverlay("end")}><LogOut size={18} /> {t("end_trip")}</button>
@@ -682,7 +698,7 @@ export default function TripHome() {
       {overlay === "pack" && <PackSheet pack={pack.content} source={pack.source} helpPoints={route.help_points} segments={route.segments} currentSegment={segment} me={me} initialTab={packTab} onGuide={(hp) => { setOverlay(null); setGuide(hp); }} onShowLocal={setPhrase} onClose={() => setOverlay(null)} />}
       {overlay === "signal" && <SignalSheet me={me} segment={segment} nearestHelp={nh ? `${nh.item.name} (${fmtDistance(nh.d)})` : ""} emergency={route.facts.emergency_number} onStrobe={() => { setOverlay(null); setStrobe(true); }} onClose={() => setOverlay(null)} />}
       {overlay === "pass" && <PassSheet qr={bundle.pass_qr} label={session.trip.label} pass={(bundle.pass as unknown as PassPayload) ?? null} tripId={tripId} token={token} revoked={passRevoked} onUpgraded={upgradePass} onClose={() => setOverlay(null)} />}
-      {overlay === "weather" && <WeatherSheet weather={weather} templates={bundle.templates.weather} current={segment} online={online} onClose={() => setOverlay(null)} />}
+      {overlay === "weather" && <WeatherSheet weather={weather} templates={bundle.templates.weather} sky={bundle.templates.sky} current={segment} online={online} onClose={() => setOverlay(null)} />}
       {overlay === "family" && <FamilySheet url={familyUrl} token={session.family_token ?? bundle.family_token} tripId={tripId} touristToken={token} onClose={() => setOverlay(null)} />}
       {overlay === "end" && (
         <Overlay onClose={() => setOverlay(null)}>
@@ -694,7 +710,7 @@ export default function TripHome() {
                 <button className="btn-primary w-full" onClick={() => { setSession(null); nav("/"); }}>OK</button>
               </>
             ) : (
-              <HoldButton onDone={endTrip} label={t("end_trip")} ringColor="#D93025" className="btn-ghost w-full text-danger">{t("end_trip")} (hold)</HoldButton>
+              <HoldButton onDone={endTrip} label={`${t("end_trip")} (${t("hold")})`} ringColor="#D93025" className="btn-ghost w-full text-danger">{t("end_trip")} ({t("hold")})</HoldButton>
             )}
           </div>
         </Overlay>

@@ -7,7 +7,7 @@ PEOPLE_LABEL = {"1": "1 person", "2-5": "2–5 people", "6+": "6+ people"}
 
 def zone_text(lang: str, kind: str, segment: str) -> dict:
     t = templates(lang)["zone"].get(kind) or templates(lang)["zone"]["custom"]
-    seg = segment or "this area"
+    seg = segment or templates(lang)["this_area"]
     return {"title": t["title"], "body": t["body"].replace("{segment}", seg), "action": t["action"]}
 
 

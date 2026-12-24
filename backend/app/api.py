@@ -2,6 +2,7 @@
 import json
 import time
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -155,7 +156,15 @@ def judge_join(body: JoinIn, s: Session = Depends(get_session)):
 def ui_templates(lang: str) -> dict:
     t = templates(lang)
     return {k: t[k] for k in ("zone", "approach", "crowd_inside", "crowd_ahead", "check", "kind", "phrases", "ui",
-                              "message_to_group", "weather")}
+                              "message_to_group", "weather", "sky", "this_area")}
+
+
+def trip_pack(s: Session, trip: Trip) -> dict:
+    """The safety pack in the trip's language; the standard one while the AI version is being written."""
+    pack = features.current_pack(s, trip.route_id, trip.language, trip.profile_bucket)
+    if pack["pending"]:
+        spawn(features.build_pack(trip.route_id, trip.language, trip.profile_bucket))
+    return pack
 
 
 @router.get("/weather")
@@ -170,9 +179,7 @@ async def route_weather(route_id: str):
 def start(trip_id: str, request: Request, s: Session = Depends(get_session)):
     trip = tourist_trip(request, s, trip_id)
     core.start_trip(s, trip)
-    pack = features.current_pack(s, trip.route_id, trip.language, trip.profile_bucket)
-    if pack["pending"]:
-        spawn(features.build_pack(trip.route_id, trip.language, trip.profile_bucket))
+    pack = trip_pack(s, trip)
     ps = s.exec(select(core.Pass).where(core.Pass.trip_id == trip.id)).first()
     from . import weather
     w = weather.cached(trip.route_id)
@@ -191,6 +198,20 @@ def get_trip(trip_id: str, request: Request, s: Session = Depends(get_session)):
     trip = tourist_trip(request, s, trip_id)
     return {"trip": core.trip_public(trip), "sos": core.trip_sos_status(s, trip),
             "checks_pending": core.pending_checks(s, trip)}
+
+
+class LanguageIn(BaseModel):
+    language: Literal["en", "hi"]
+
+
+@router.post("/trips/{trip_id}/language")
+def set_language(trip_id: str, body: LanguageIn, request: Request, s: Session = Depends(get_session)):
+    """The tourist switched language during the trip: the pack and the standard texts again, in the new one."""
+    trip = tourist_trip(request, s, trip_id)
+    trip.language = body.language
+    s.add(trip)
+    s.commit()
+    return {"trip": core.trip_public(trip), "pack": trip_pack(s, trip), "templates": ui_templates(trip.language)}
 
 
 @router.post("/trips/{trip_id}/sharing")

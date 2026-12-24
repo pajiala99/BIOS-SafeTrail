@@ -1,8 +1,11 @@
 """The extra demo routes (SPEC 10.1) load like the others, are fully labelled simulated, and are internally consistent."""
+import json
+
 from sqlmodel import select
 
 from app import weather
 from app.ai.templates import pack_template, zone_text
+from app.config import SEED_DIR
 from app.models import Route, Zone
 from app.seeddata import route_facts, route_ids, route_seed, segment_for, templates
 
@@ -29,8 +32,14 @@ def test_extra_routes_are_consistent_and_simulated():
         assert len(weather.section_points(rid)) == 3
 
 
-def test_partial_translations_fall_back_to_english():
+def _keys(d: dict, at: str = "") -> set[str]:
+    return {k for n, v in d.items() for k in (_keys(v, f"{at}{n}.") if isinstance(v, dict) else {at + n})}
+
+
+def test_hindi_is_complete_and_partial_translations_fall_back_to_english():
     ne, en = templates("ne"), templates("en")
+    assert _keys(json.loads((SEED_DIR / "templates" / "hi.json").read_text(encoding="utf-8"))) == _keys(en)
+    assert "इस इलाके" in zone_text("hi", "landslide", "")["body"]  # a zone without a section name
     assert ne["phrases"]["thank_you"] == "धन्यवाद।" and ne["zone"] == en["zone"]
     assert zone_text("ne", "landslide", "Lachung to Bichu")["title"] == zone_text("en", "landslide", "x")["title"]
     pack = pack_template("sikkim", "en", "standard")

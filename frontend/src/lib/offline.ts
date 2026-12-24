@@ -99,7 +99,7 @@ export async function flush(tripId: string, token: string): Promise<{ sent: numb
       await api(`/trips/${tripId}/pings`, { token, body: items });
       await pingQueue.remove(keys);
       emit();
-    }
+    } else if (!all.length) return { sent, online: navigator.onLine }; // nothing to send, so nothing was tried
     return { sent, online: true };
   } catch {
     return { sent, online: false };

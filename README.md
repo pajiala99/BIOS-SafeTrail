@@ -27,6 +27,8 @@ when there's no signal, and gives responders one clear picture.
   an SMS after two minutes.
 - **Carries what a trek needs offline:** a safety briefing in the tourist's language, a phrasebook, help points, and a
   signed pass that a checkpoint can verify without a network.
+- **Speaks English and Hindi.** Switch at any time, also during a trip: the screens, the safety pack and the warnings
+  follow.
 - **Tells the family how the trip is going,** never where the person is.
 
 **For responders**

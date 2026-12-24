@@ -2,7 +2,7 @@ import { Bell, Check, Compass, MapPin, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Spinner, useToast } from "../components/ui";
-import { api } from "../lib/api";
+import { api, isNetworkError } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { askNotify, canNotify, cautionChime, unlockAudio } from "../lib/signals";
 import { getSession, setBundle, setSession } from "../lib/session";
@@ -27,7 +27,7 @@ export default function Prepare() {
         setSession({ ...session, started: true });
         setB(b);
       })
-      .catch((e) => toast(e.message ?? "Couldn't prepare the trip", "danger"));
+      .catch((e) => toast(isNetworkError(e) ? t("e_server") : e.message, "danger"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -51,9 +51,9 @@ export default function Prepare() {
   };
 
   const items = [
-    { label: t("prep_pack"), done: !!bundle, sub: bundle ? (bundle.pack.source === "ai" ? "AI-written for your route" : "Standard pack (AI version on its way)") : undefined },
-    { label: t("prep_map"), done: !!bundle, sub: bundle ? `${bundle.route.help_points.length} help points` : undefined },
-    { label: t("prep_zones"), done: !!bundle, sub: bundle ? `${bundle.route.zones.length} active` : undefined },
+    { label: t("prep_pack"), done: !!bundle, sub: bundle ? t(bundle.pack.source === "ai" ? "pack_ai_route" : "pack_std_wait") : undefined },
+    { label: t("prep_map"), done: !!bundle, sub: bundle ? t("n_help_points", { n: bundle.route.help_points.length }) : undefined },
+    { label: t("prep_zones"), done: !!bundle, sub: bundle ? t("n_active", { n: bundle.route.zones.length }) : undefined },
     { label: t("prep_pass"), done: !!bundle },
   ];
 

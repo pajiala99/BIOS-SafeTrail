@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/ui";
-import { api } from "../lib/api";
+import { api, isNetworkError } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { setSession } from "../lib/session";
 import type { TripCreated } from "../lib/types";
@@ -24,7 +24,7 @@ export default function JudgeJoin() {
       setSession({ ...r, started: false });
       nav("/t/prepare");
     } catch (e: any) {
-      toast(e.message ?? "Couldn't join", "danger");
+      toast(isNetworkError(e) ? t("e_server") : e.message, "danger");
     } finally {
       setBusy(false);
     }
@@ -37,12 +37,12 @@ export default function JudgeJoin() {
           <div className="flex items-center gap-2 font-display text-2xl font-bold text-white"><img src="/icon.svg" alt="" className="h-9 w-9" /> SafeTrail</div>
           <LangSwitch dark />
         </div>
-        <h1 className="mt-6 text-5xl text-white">You're on the trail</h1>
+        <h1 className="mt-6 text-5xl text-white">{t("join_title")}</h1>
         <p className="mt-2 font-display text-2xl font-bold leading-tight text-gold">{t("motto")}</p>
-        <p className="mt-2 text-night-text/80">For the next few minutes, the CSED block is a mountain route. Your phone will warn you, and you can call for help.</p>
+        <p className="mt-2 text-night-text/80">{t("join_text")}</p>
       </div>
       <div className="flex flex-1 flex-col px-5">
-      <label className="mt-6 block"><span className="label">Your name (optional)</span><input className="input mt-1" placeholder="Judge" value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label className="mt-6 block"><span className="label">{t("name_optional")}</span><input className="input mt-1" placeholder="Judge" value={name} onChange={(e) => setName(e.target.value)} /></label>
       <div className="mt-6 space-y-2 text-sm">
         {[t("consent_1"), t("consent_3"), t("consent_4")].map((c, i) => <div key={i} className="flex gap-2"><Check size={18} className="shrink-0 text-safe" />{c}</div>)}
       </div>
@@ -51,7 +51,7 @@ export default function JudgeJoin() {
         <span className="font-semibold">{t("i_agree")}</span>
       </label>
       <div className="mt-auto pt-8">
-        <button className="btn-primary w-full text-lg" disabled={!consent || busy} onClick={join}>Join the trail</button>
+        <button className="btn-primary w-full text-lg" disabled={!consent || busy} onClick={join}>{t("join_go")}</button>
       </div>
       </div>
     </div>

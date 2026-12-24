@@ -1,6 +1,7 @@
 import { Check, Lightbulb, Loader2, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { EXPLAIN } from "../explain";
+import { useT } from "../lib/i18n";
 import { vibrate } from "../lib/signals";
 
 /* ---------------------------------------------------------------- toasts */
@@ -19,7 +20,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 top-3 z-[100] flex flex-col items-center gap-2 px-3">
+      <div role="status" className="pointer-events-none fixed inset-x-0 top-3 z-[100] flex flex-col items-center gap-2 px-3">
         {items.map((t) => (
           <div key={t.id} className={`animate-slideup rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-float ${color[t.tone]}`}>{t.text}</div>
         ))}
@@ -53,7 +54,7 @@ export function ExplainToggle({ dark }: { dark?: boolean }) {
 export function Overlay({ children, onClose, tone = "light" }: { children: ReactNode; onClose?: () => void; tone?: "light" | "dark" | "none" }) {
   return (
     <div className={`fixed inset-0 z-50 flex items-end justify-center sm:items-center ${tone === "none" ? "" : "bg-black/40"}`} onClick={onClose}>
-      <div className="animate-slideup max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-sheet bg-white shadow-float sm:rounded-sheet" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-labelledby="sheet-title" className="animate-slideup max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-sheet bg-white shadow-float sm:rounded-sheet" onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
     </div>
@@ -61,14 +62,15 @@ export function Overlay({ children, onClose, tone = "light" }: { children: React
 }
 
 export function SheetHeader({ title, onClose, sub }: { title: string; onClose?: () => void; sub?: string }) {
+  const { t } = useT();
   return (
     <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white px-5 pb-3 pt-4">
       <div>
-        <h2 className="text-3xl leading-none">{title}</h2>
+        <h2 id="sheet-title" className="text-3xl leading-none">{title}</h2>
         {sub && <p className="text-sm text-muted">{sub}</p>}
       </div>
       {onClose && (
-        <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-black/5" aria-label="Close">
+        <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-black/5" aria-label={t("close")}>
           <X size={20} />
         </button>
       )}

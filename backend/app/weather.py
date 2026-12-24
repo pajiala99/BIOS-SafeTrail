@@ -9,7 +9,7 @@ import time
 
 import httpx
 
-from .seeddata import route_seed
+from .seeddata import route_seed, templates
 
 URL = "https://api.open-meteo.com/v1/forecast"
 HEADERS = {"User-Agent": "SafeTrail-hackathon/1.0 (https://github.com/gaurvit06/Safetrail)"}
@@ -21,12 +21,6 @@ log = logging.getLogger("safetrail.weather")
 _cache: dict[str, dict] = {}
 _lock = threading.Lock()
 
-WMO = {0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Freezing fog",
-       51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle",
-       61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow",
-       73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Rain showers", 81: "Rain showers",
-       82: "Violent rain showers", 85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorm",
-       96: "Thunderstorm with hail", 99: "Thunderstorm with hail"}
 LEVELS = {"none": 0, "warn": 1, "danger": 2}
 
 
@@ -99,7 +93,7 @@ def fetch(route_id: str) -> dict:
         s = summarise(d["hourly"], now)
         risks = risks_for(s)
         sections.append({"segment_id": sid, "name": name, "lat": lat, "lon": lon, "elevation_m": d.get("elevation"),
-                         "now": {"temp_c": s["temp_now"], "code": s["code_now"], "desc": WMO.get(s["code_now"], "—")},
+                         "now": {"temp_c": s["temp_now"], "code": s["code_now"], "desc": templates("en")["sky"].get(str(s["code_now"]), "—")},
                          "next12h": {k: s[k] for k in ("temp_min", "temp_max", "rain_12h", "rain_prob_max",
                                                        "snow_12h", "gust_max")},
                          "risks": risks, "level": _worst(r["level"] for r in risks)})

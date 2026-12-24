@@ -1,6 +1,7 @@
 import maplibregl, { type GeoJSONSource, type Map as MLMap, type Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
+import { KIND_LABEL } from "../lib/format";
 import { centroid } from "../lib/geo";
 import { useT } from "../lib/i18n";
 import { zoneIconSvg } from "./icons";
@@ -97,7 +98,7 @@ export default function MapView(p: Props) {
   const followed = useRef(false);
   const lastDrag = useRef(0);
   const [failed, setFailed] = useState(false);
-  const { t } = useT();
+  const { t, lang } = useT();
 
   const set = (id: string, data: any) => {
     const src = map.current?.getSource(id) as GeoJSONSource | undefined;
@@ -123,7 +124,7 @@ export default function MapView(p: Props) {
     syncMarkers();
   };
 
-  const marker = (key: string, lngLat: [number, number], html: string, onClick?: () => void, cls = "") => {
+  const marker = (key: string, lngLat: [number, number], label: string, html: string, onClick?: () => void, cls = "") => {
     const m = map.current!;
     let mk = markers.current[key];
     if (!mk) {
@@ -141,6 +142,8 @@ export default function MapView(p: Props) {
     }
     const div = mk.getElement();
     if (div.innerHTML !== html) div.innerHTML = html;
+    div.setAttribute("aria-label", label); // MapLibre would call every one of them "Map marker"
+    div.setAttribute("role", onClick ? "button" : "img");
     (div as any)._onClick = onClick;
     mk.setLngLat(lngLat);
     return key;
@@ -152,18 +155,18 @@ export default function MapView(p: Props) {
     const keep = new Set<string>();
     if (q.me) {
       const hd = q.me.heading != null ? `<div class="st-heading" style="transform:rotate(${q.me.heading}deg)"></div>` : "";
-      keep.add(marker("me", [q.me.lon, q.me.lat], `<div class="st-me ${q.me.demo ? "st-me-demo" : ""}"><div class="st-me-ring"></div>${hd}<div class="st-me-dot"></div></div>`));
+      keep.add(marker("me", [q.me.lon, q.me.lat], t("you_are_here"), `<div class="st-me ${q.me.demo ? "st-me-demo" : ""}"><div class="st-me-ring"></div>${hd}<div class="st-me-dot"></div></div>`));
     }
     for (const hp of q.helpPoints ?? [])
-      keep.add(marker(`hp:${hp.id}`, [hp.lon, hp.lat], `<div class="st-pin st-pin-${hp.kind} ${hp.source === "osm" ? "st-pin-real" : ""}" title="${hp.name.replace(/"/g, "")} (${hp.source === "osm" ? "OpenStreetMap" : "simulated"})">${HP_ICON[hp.kind] ?? "•"}</div>`, () => props.current.onHelpClick?.(hp)));
-    for (const cp of q.checkpoints ?? []) keep.add(marker(`cp:${cp.id}`, [cp.lon, cp.lat], `<div class="st-pin st-pin-checkpoint" title="${cp.name}">◆</div>`));
+      keep.add(marker(`hp:${hp.id}`, [hp.lon, hp.lat], hp.name, `<div class="st-pin st-pin-${hp.kind} ${hp.source === "osm" ? "st-pin-real" : ""}" title="${hp.name.replace(/"/g, "")} (${hp.source === "osm" ? "OpenStreetMap" : "simulated"})">${HP_ICON[hp.kind] ?? "•"}</div>`, () => props.current.onHelpClick?.(hp)));
+    for (const cp of q.checkpoints ?? []) keep.add(marker(`cp:${cp.id}`, [cp.lon, cp.lat], cp.name, `<div class="st-pin st-pin-checkpoint" title="${cp.name}">◆</div>`));
     for (const z of q.zones ?? []) {
       if (z.kind === "crowd") continue;
       const [lat, lon] = centroid(z.polygon);
-      keep.add(marker(`z:${z.id}`, [lon, lat], `<div class="st-zone-badge st-zone-${z.kind === "crowd" || z.severity === "warn" ? "warn" : "danger"}">${zoneIconSvg(z.kind)}</div>`, () => props.current.onZoneClick?.(z)));
+      keep.add(marker(`z:${z.id}`, [lon, lat], (lang !== "en" && z.advisories?.[lang]?.title) || (KIND_LABEL[z.kind] ?? "Zone"), `<div class="st-zone-badge st-zone-${z.kind === "crowd" || z.severity === "warn" ? "warn" : "danger"}">${zoneIconSvg(z.kind)}</div>`, () => props.current.onZoneClick?.(z)));
     }
     for (const inc of q.incidents ?? [])
-      keep.add(marker(`i:${inc.id}`, [inc.lon, inc.lat], `<div class="st-inc st-inc-${inc.priority} ${inc.selected ? "st-inc-sel" : ""} ${inc.status !== "new" ? "st-inc-ack" : ""}"><span>${inc.count}</span></div>`, () => props.current.onIncidentClick?.(inc.id)));
+      keep.add(marker(`i:${inc.id}`, [inc.lon, inc.lat], `Incident ${inc.id}, ${inc.priority}, trips: ${inc.count}`, `<div class="st-inc st-inc-${inc.priority} ${inc.selected ? "st-inc-sel" : ""} ${inc.status !== "new" ? "st-inc-ack" : ""}"><span>${inc.count}</span></div>`, () => props.current.onIncidentClick?.(inc.id)));
     for (const [k, mk] of Object.entries(markers.current))
       if (!keep.has(k)) {
         mk.remove();
@@ -255,7 +258,7 @@ export default function MapView(p: Props) {
   useEffect(() => {
     syncAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.route, p.zones, p.crowd, p.dots, p.path, p.draft, p.me, p.helpPoints, p.checkpoints, p.incidents, p.highlightZoneId]);
+  }, [p.route, p.zones, p.crowd, p.dots, p.path, p.draft, p.me, p.helpPoints, p.checkpoints, p.incidents, p.highlightZoneId, lang]);
 
   useEffect(() => {
     if (p.followMe && p.me && map.current && !followed.current) {

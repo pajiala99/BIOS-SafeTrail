@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import MapView from "../components/MapView";
 import {
-  FamilySheet, GuideCard, PackSheet, PassSheet, PhraseShow, SafetyCheckPrompt, SignalSheet, SosFlow, SosStatus, Strobe, useHeading, WeatherSheet, ZoneAlert, zoneText,
+  FamilySheet, GuideCard, PackSheet, PassSheet, PhraseShow, SafetyCheckPrompt, SignalSheet, SosFlow, SosStatus, Strobe, teamName, useHeading, WeatherSheet, ZoneAlert, zoneText,
 } from "../components/tourist";
 import { BottomSheet, HoldButton, Overlay, SheetHeader, Spinner, useToast } from "../components/ui";
 import { api, connectEvents, isNetworkError } from "../lib/api";
@@ -259,7 +259,7 @@ export default function TripHome() {
         });
         if (d.status === "accepted") {
           ackChime();
-          toast(`${t("st_ack")} · ${d.team ?? ""}`, "ok");
+          toast(`${t("st_ack")} · ${teamName(d.team, t)}`, "ok");
         }
         if (d.message) setGroupMsg(d.message);
       } else if (e.type === "pass.revoked") {
@@ -422,7 +422,7 @@ export default function TripHome() {
     if (!f) return toast(t("no_gps"), "warn");
     const w = safeWayOut(f.lat, f.lon, z.polygon);
     setWayOut(w.path);
-    toast(`${fmtDistance(w.distance)} ${t(`dir_${w.dir}` as Key)}`, "ok");
+    toast(`${fmtDistance(w.distance, lang)} ${t(`dir_${w.dir}` as Key)}`, "ok");
   };
 
   const toggleSharing = async () => {
@@ -587,11 +587,11 @@ export default function TripHome() {
 
       {/* banners */}
       <div className="absolute inset-x-3 top-[72px] z-20 mx-auto flex max-w-lg flex-col gap-2">
-        {acked && <div className="animate-slideup rounded-xl bg-safe px-4 py-3 font-semibold text-white shadow-float"><CheckCircle2 className="mr-2 inline" size={18} />{t("help_ack_banner", { team: activeSos?.team ?? "" })}</div>}
+        {acked && <div className="animate-slideup rounded-xl bg-safe px-4 py-3 font-semibold text-white shadow-float"><CheckCircle2 className="mr-2 inline" size={18} />{t("help_ack_banner", { team: teamName(activeSos?.team, t) })}</div>}
         {activeSos && !acked && <button onClick={() => setStatusId(activeSos.client_id)} className="rounded-xl bg-danger px-4 py-3 text-left font-semibold text-white shadow-float">SOS · {activeSos.status === "received" ? t("st_received") : t("st_pending")} →</button>}
         {wDanger && wsec && <button onClick={() => setOverlay("weather")} className="rounded-xl bg-danger px-4 py-3 text-left font-semibold text-white shadow-float"><WeatherIcon code={wsec.now.code} size={18} className="-mt-0.5 mr-1.5 inline" />{riskText(bundle.templates.weather, wDanger.key, wDanger.value)}</button>}
         {insideZone && !alertZone && <button onClick={() => showWayOut(insideZone)} className="rounded-xl bg-danger px-4 py-3 text-left font-semibold text-white shadow-float"><ZoneIcon kind={insideZone.kind} size={18} className="-mt-0.5 mr-1.5 inline" />{zoneText(insideZone, lang, bundle).title} · {t("show_way_back")} →</button>}
-        {approach && !insideZone && me && <button onClick={() => setZoneCard(approach)} className="animate-slideup rounded-xl bg-caution px-4 py-3 text-left font-semibold text-white shadow-float"><ZoneIcon kind={approach.kind} size={18} className="-mt-0.5 mr-1.5 inline" />{zoneText(approach, lang, bundle).title}: {fmtDistance(distanceToPolygon(me.lat, me.lon, approach.polygon))} {t("ahead")}</button>}
+        {approach && !insideZone && me && <button onClick={() => setZoneCard(approach)} className="animate-slideup rounded-xl bg-caution px-4 py-3 text-left font-semibold text-white shadow-float"><ZoneIcon kind={approach.kind} size={18} className="-mt-0.5 mr-1.5 inline" />{zoneText(approach, lang, bundle).title}: {fmtDistance(distanceToPolygon(me.lat, me.lon, approach.polygon), lang)} {t("ahead")}</button>}
         {gps === "rough" && me && <div className="rounded-xl bg-white/95 px-4 py-2 text-sm font-semibold text-caution shadow-float"><AlertTriangle className="mr-1 inline" size={16} />{t("rough", { m: Math.round(me.accuracy) })}</div>}
         {gps === "denied" && <div className="rounded-xl bg-white/95 px-4 py-2 text-sm font-semibold text-danger shadow-float">{t("no_gps")}</div>}
         {!sharing && <div className="rounded-xl bg-white/95 px-4 py-2 text-sm font-semibold text-muted shadow-float">{t("sharing_off")}</div>}
@@ -611,7 +611,7 @@ export default function TripHome() {
               <button onClick={() => setZoneCard(null)} aria-label={t("close")} className="grid h-9 w-9 place-items-center rounded-full bg-black/5"><X size={16} /></button>
             </div>
             <p className="mt-1">{zoneText(zoneCard, lang, bundle).body}</p>
-            {me && <p className="mt-2 text-sm font-semibold text-muted">{inside.includes(zoneCard.id) ? t("zone_inside") : t("zone_away", { d: fmtDistance(distanceToPolygon(me.lat, me.lon, zoneCard.polygon)) })}</p>}
+            {me && <p className="mt-2 text-sm font-semibold text-muted">{inside.includes(zoneCard.id) ? t("zone_inside") : t("zone_away", { d: fmtDistance(distanceToPolygon(me.lat, me.lon, zoneCard.polygon), lang) })}</p>}
             <button className="btn-primary mt-3 w-full" onClick={() => showWayOut(zoneCard)}><Navigation size={18} /> {t("show_way_back")}</button>
           </div>
         </div>
@@ -642,7 +642,7 @@ export default function TripHome() {
           <div className="min-w-0">
             <p className="eyebrow">{t("nearest_help")}</p>
             <p className="truncate font-display text-2xl font-bold leading-tight">{nh ? `${nh.item.name}` : "—"}</p>
-            <p className="text-sm text-muted">{nh ? fmtDistance(nh.d) : gps === "waiting" ? t("finding") : ""}</p>
+            <p className="text-sm text-muted">{nh ? fmtDistance(nh.d, lang) : gps === "waiting" ? t("finding") : ""}</p>
           </div>
           {nh && <button className="btn-ghost shrink-0" onClick={() => setGuide(nh.item)}><Navigation size={18} /> {t("guide_me")}</button>}
         </div>
@@ -695,9 +695,9 @@ export default function TripHome() {
 
       {/* overlays */}
       {overlay === "sos" && <SosFlow bundle={bundle} preset={sosPreset} onSend={sendSos} onClose={() => { setOverlay(null); setSosPreset(undefined); }} />}
-      {statusSos && <SosStatus sos={statusSos} label={session.trip.label} smsNumber={bundle.config.sms_number} offerAfterS={bundle.config.sms_offer_after_s} groupMessage={groupMsg} onCancel={() => cancelSos(statusSos)} onClose={() => setStatusId(null)} />}
+      {statusSos && <SosStatus sos={statusSos} label={session.trip.label} smsNumber={bundle.config.sms_number} offerAfterS={bundle.config.sms_offer_after_s} groupMessage={groupMsg && lang !== "en" ? bundle.templates.message_to_group : groupMsg} onCancel={() => cancelSos(statusSos)} onClose={() => setStatusId(null)} />}
       {overlay === "pack" && <PackSheet pack={pack.content} source={pack.source} helpPoints={route.help_points} segments={route.segments} currentSegment={segment} me={me} initialTab={packTab} onGuide={(hp) => { setOverlay(null); setGuide(hp); }} onShowLocal={setPhrase} onClose={() => setOverlay(null)} />}
-      {overlay === "signal" && <SignalSheet me={me} segment={segment} nearestHelp={nh ? `${nh.item.name} (${fmtDistance(nh.d)})` : ""} emergency={route.facts.emergency_number} onStrobe={() => { setOverlay(null); setStrobe(true); }} onClose={() => setOverlay(null)} />}
+      {overlay === "signal" && <SignalSheet me={me} segment={segment} nearestHelp={nh ? `${nh.item.name} (${fmtDistance(nh.d, lang)})` : ""} emergency={route.facts.emergency_number} onStrobe={() => { setOverlay(null); setStrobe(true); }} onClose={() => setOverlay(null)} />}
       {overlay === "pass" && <PassSheet qr={bundle.pass_qr} label={session.trip.label} pass={(bundle.pass as unknown as PassPayload) ?? null} tripId={tripId} token={token} revoked={passRevoked} onUpgraded={upgradePass} onClose={() => setOverlay(null)} />}
       {overlay === "weather" && <WeatherSheet weather={weather} templates={bundle.templates.weather} sky={bundle.templates.sky} current={segment} online={online} onClose={() => setOverlay(null)} />}
       {overlay === "family" && <FamilySheet url={familyUrl} token={session.family_token ?? bundle.family_token} tripId={tripId} touristToken={token} onClose={() => setOverlay(null)} />}

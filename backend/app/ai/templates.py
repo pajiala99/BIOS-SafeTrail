@@ -7,8 +7,8 @@ PEOPLE_LABEL = {"1": "1 person", "2-5": "2–5 people", "6+": "6+ people"}
 
 def zone_text(lang: str, kind: str, segment: str) -> dict:
     t = templates(lang)["zone"].get(kind) or templates(lang)["zone"]["custom"]
-    seg = segment or templates(lang)["this_area"]
-    return {"title": t["title"], "body": t["body"].replace("{segment}", seg), "action": t["action"]}
+    body = t["body"] if segment else t["body"].replace(" ({segment})", "")  # no brackets around a place without a name
+    return {"title": t["title"], "body": body.replace("{segment}", segment or templates(lang)["this_area"]), "action": t["action"]}
 
 
 def pack_template(route_id: str, lang: str, bucket: str) -> dict:
@@ -16,6 +16,7 @@ def pack_template(route_id: str, lang: str, bucket: str) -> dict:
     t = templates(lang)
     local = templates(route_seed(route_id).get("local_lang", "hi"))
     p = t["pack"]
+    risk = t.get("risks", {})  # the route facts are in English
     fill = {"{route}": facts["route_name"], "{distance}": str(facts.get("distance_km", "")),
             "{emergency}": facts.get("emergency_number", "112"), "{control}": facts.get("control_room_label", "")}
     briefing = []
@@ -25,7 +26,7 @@ def pack_template(route_id: str, lang: str, bucket: str) -> dict:
         briefing.append(line)
     return {
         "briefing": briefing,
-        "segments": [{"segment_id": sg["id"], "risks": sg.get("risks", [])[:3], "nearest_help_id": sg.get("nearest_help_id")}
+        "segments": [{"segment_id": sg["id"], "risks": [risk.get(r, r) for r in sg.get("risks", [])[:3]], "nearest_help_id": sg.get("nearest_help_id")}
                      for sg in facts.get("segments", [])],
         "altitude_signs": p["altitude_signs"] if facts.get("altitude_relevant") else {"symptoms": [], "do_now": []},
         "phrasebook": [{"key": k, "local_text": local["phrases"][k], "user_text": t["phrases"][k]} for k in t["phrases"]],

@@ -1,4 +1,5 @@
-import type { Polygon } from "./types";
+import { UNITS } from "./format";
+import type { Lang, Polygon } from "./types";
 
 const R = 6371000;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -118,7 +119,7 @@ export function nearestSegmentName(lat: number, lon: number, segments: { name: s
   return best.name;
 }
 
-export function fmtDistance(m: number): string {
+export function fmtDistance(m: number, lang: Lang = "en"): string {
   if (!isFinite(m)) return "–";
-  return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 5) * 5} m`;
+  return m >= 1000 ? `${(m / 1000).toFixed(1)} ${UNITS[lang].km}` : `${Math.round(m / 5) * 5} ${UNITS[lang].m}`;
 }

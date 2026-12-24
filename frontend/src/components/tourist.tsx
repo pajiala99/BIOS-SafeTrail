@@ -2,7 +2,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { ArrowUp, Copy, Megaphone, Mic, Navigation, Share2, Sun, Volume2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api, isNetworkError } from "../lib/api";
-import { ago, clock, duration, riskText } from "../lib/format";
+import { ago, clock, duration, riskText, UNITS } from "../lib/format";
 import { SosKindIcon, WarnIcon, WeatherIcon, ZoneIcon } from "./icons";
 import { bearing, cardinal, fmtDistance, haversine } from "../lib/geo";
 import { useT, type Key } from "../lib/i18n";
@@ -13,11 +13,15 @@ import { HoldButton, Overlay, SheetHeader, Step, useToast } from "./ui";
 
 export type Fix = { lat: number; lon: number; accuracy: number };
 
+/** The server's default team name is shown in the tourist's language; any other name stays as it is. */
+export const teamName = (team: string | null | undefined, t: (k: Key) => string) => (team === "Rescue team (simulated)" ? t("team_sim") : team ?? "");
+
 export function zoneText(z: Zone, lang: string, b: StartBundle | null) {
   const a = z.advisories?.[lang] ?? z.advisories?.en;
   if (a) return a;
   const t = b?.templates.zone[z.kind] ?? b?.templates.zone.custom;
-  return { title: t?.title ?? z.kind, body: (t?.body ?? "").replace("{segment}", z.segment_name || b?.templates.this_area || "this area"), action: t?.action ?? "", source: "template" };
+  const body = z.segment_name ? t?.body : t?.body?.replace(" ({segment})", ""); // no brackets around a place without a name
+  return { title: t?.title ?? z.kind, body: (body ?? "").replace("{segment}", z.segment_name || b?.templates.this_area || "this area"), action: t?.action ?? "", source: "template" };
 }
 
 /* ---------------------------------------------------------------- zone alert (full screen) */
@@ -130,7 +134,7 @@ export function SosFlow({ bundle, preset, onSend, onClose }: { bundle: StartBund
 
 /* ---------------------------------------------------------------- SOS status tracker */
 export function SosStatus({ sos, label, smsNumber, offerAfterS, onCancel, onClose, groupMessage }: { sos: QueuedSos; label: string; smsNumber: string | null; offerAfterS: number; onCancel: () => void; onClose: () => void; groupMessage?: string | null }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [now, setNow] = useState(Date.now() / 1000);
   useEffect(() => {
     const i = setInterval(() => setNow(Date.now() / 1000), 1000);
@@ -147,8 +151,8 @@ export function SosStatus({ sos, label, smsNumber, offerAfterS, onCancel, onClos
       <SheetHeader title={t("sos_title")} onClose={onClose} sub={`${label} · ${clock(sos.created_at_device)}`} />
       <div className="px-5 py-5">
         <Step done label={t("st_saved")} sub={clock(sos.created_at_device)} />
-        <Step done={received} active={!received} label={received ? t("st_received") : t("st_sending")} sub={received ? `${clock(sos.received_at)} · ${t("delay")} ${duration((sos.received_at ?? 0) - sos.created_at_device)}` : `${t("st_pending")} (${duration(waiting)})`} />
-        <Step done={acked} active={received && !acked} label={t("st_ack")} sub={acked ? `${sos.team ?? ""} ${sos.accepted_at ? "· " + clock(sos.accepted_at) : ""}` : undefined} last />
+        <Step done={received} active={!received} label={received ? t("st_received") : t("st_sending")} sub={received ? `${clock(sos.received_at)} · ${t("delay")} ${duration((sos.received_at ?? 0) - sos.created_at_device, lang)}` : `${t("st_pending")} (${duration(waiting, lang)})`} />
+        <Step done={acked} active={received && !acked} label={t("st_ack")} sub={acked ? `${teamName(sos.team, t)} ${sos.accepted_at ? "· " + clock(sos.accepted_at) : ""}` : undefined} last />
         {groupMessage && <p className="mt-2 rounded-xl bg-info/10 p-3 text-info">{groupMessage}</p>}
         {!received && waiting > offerAfterS && smsNumber && (
           <div className="mt-4 rounded-2xl border-2 border-caution bg-caution/5 p-4">
@@ -229,7 +233,7 @@ export function PackSheet({ pack, source, helpPoints, segments, currentSegment, 
           <div key={hp.id} className="card flex items-center justify-between gap-3 p-3">
             <div>
               <p className="font-bold">{hp.name}</p>
-              <p className="text-sm text-muted">{t(`hp_${hp.kind}` as Key)}{me ? ` · ${fmtDistance(haversine(me.lat, me.lon, hp.lat, hp.lon))} ${t(`dir_${cardinal(bearing(me.lat, me.lon, hp.lat, hp.lon))}` as Key)}` : ""}</p>
+              <p className="text-sm text-muted">{t(`hp_${hp.kind}` as Key)}{me ? ` · ${fmtDistance(haversine(me.lat, me.lon, hp.lat, hp.lon), lang)} ${t(`dir_${cardinal(bearing(me.lat, me.lon, hp.lat, hp.lon))}` as Key)}` : ""}</p>
               <span className={`chip mt-1 ${hp.source === "osm" ? "bg-safe/10 text-safe" : "bg-black/5 text-muted"}`}>{hp.source === "osm" ? "OpenStreetMap" : t("crowd_sim")}</span>
             </div>
             <button className="btn-ghost shrink-0" onClick={() => onGuide(hp)}><Navigation size={18} /> {t("guide_me")}</button>
@@ -490,7 +494,7 @@ export function WeatherSheet({ weather, templates, sky, current, online, onClose
               <span className="font-mono text-xl font-bold">{Math.round(s.now.temp_c)}°</span>
             </div>
             <p className="text-sm text-muted">
-              {sky?.[s.now.code] ?? s.now.desc}{s.elevation_m ? ` · ${Math.round(s.elevation_m)} m` : ""} · {t("next_12h")}: {t("temp_range", { a: s.next12h.temp_min != null ? Math.round(s.next12h.temp_min) : "–", b: s.next12h.temp_max != null ? Math.round(s.next12h.temp_max) : "–" })}, {s.next12h.rain_12h} mm, {s.next12h.gust_max} km/h
+              {sky?.[s.now.code] ?? s.now.desc}{s.elevation_m ? ` · ${Math.round(s.elevation_m)} ${UNITS[lang].m}` : ""} · {t("next_12h")}: {t("temp_range", { a: s.next12h.temp_min != null ? Math.round(s.next12h.temp_min) : "–", b: s.next12h.temp_max != null ? Math.round(s.next12h.temp_max) : "–" })}, {s.next12h.rain_12h} {UNITS[lang].mm}, {s.next12h.gust_max} {UNITS[lang].kmh}
             </p>
             {s.risks.map((r) => <p key={r.key} className={`mt-1 text-sm font-semibold ${r.level === "danger" ? "text-danger" : "text-caution"}`}><WarnIcon className="-mt-0.5 mr-1 inline" />{riskText(templates, r.key, r.value)}</p>)}
             {s.name === current && <p className="mt-1 text-xs font-semibold text-brand">{t("you_are_here")}</p>}
@@ -522,7 +526,7 @@ export function useHeading(enabled: boolean): number | null {
 }
 
 export function GuideCard({ hp, me, heading, onClose }: { hp: HelpPoint; me: Fix | null; heading: number | null; onClose: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const d = me ? haversine(me.lat, me.lon, hp.lat, hp.lon) : null;
   const b = me ? bearing(me.lat, me.lon, hp.lat, hp.lon) : null;
   const rot = b != null ? (heading != null ? b - heading : b) : 0;
@@ -534,7 +538,7 @@ export function GuideCard({ hp, me, heading, onClose }: { hp: HelpPoint; me: Fix
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{hp.name}</p>
-          <p className="text-2xl font-extrabold">{d != null ? fmtDistance(d) : "–"} <span className="text-base font-semibold text-muted">{b != null ? t(`dir_${cardinal(b)}` as Key) : ""}</span></p>
+          <p className="text-2xl font-extrabold">{d != null ? fmtDistance(d, lang) : "–"} <span className="text-base font-semibold text-muted">{b != null ? t(`dir_${cardinal(b)}` as Key) : ""}</span></p>
           <p className="text-xs text-muted">{heading != null ? t("compass_on") : t("compass_off")}</p>
         </div>
         <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-black/5" aria-label={t("close")}><X size={18} /></button>

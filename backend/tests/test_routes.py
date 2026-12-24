@@ -38,8 +38,13 @@ def _keys(d: dict, at: str = "") -> set[str]:
 
 def test_hindi_is_complete_and_partial_translations_fall_back_to_english():
     ne, en = templates("ne"), templates("en")
-    assert _keys(json.loads((SEED_DIR / "templates" / "hi.json").read_text(encoding="utf-8"))) == _keys(en)
+    hi = json.loads((SEED_DIR / "templates" / "hi.json").read_text(encoding="utf-8"))
+    risks = hi.pop("risks")
+    assert _keys(hi) == _keys(en)
+    assert set(risks) == {r for rid in route_ids() for sg in route_facts(rid)["segments"] for r in sg.get("risks", [])}
+    assert pack_template("kedarnath", "hi", "standard")["segments"][3]["risks"][0] == "ऊँचाई की बीमारी"
     assert "इस इलाके" in zone_text("hi", "landslide", "")["body"]  # a zone without a section name
+    assert "(" not in zone_text("hi", "closed_trail", "")["body"] and "(Lachung)" in zone_text("hi", "closed_trail", "Lachung")["body"]
     assert ne["phrases"]["thank_you"] == "धन्यवाद।" and ne["zone"] == en["zone"]
     assert zone_text("ne", "landslide", "Lachung to Bichu")["title"] == zone_text("en", "landslide", "x")["title"]
     pack = pack_template("sikkim", "en", "standard")

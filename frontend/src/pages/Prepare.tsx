@@ -85,7 +85,7 @@ export default function Prepare() {
           </button>
         )}
         <button className={`btn ${motion ? "bg-safe/10 text-safe" : "btn-ghost"}`} onClick={askMotion}>
-          {motion ? <Check size={18} /> : <Compass size={18} />} Compass (for "Guide me")
+          {motion ? <Check size={18} /> : <Compass size={18} />} {t("prep_compass")}
         </button>
       </div>
       {bundle && <p className="mt-5 rounded-xl bg-safe/10 p-3 text-sm font-semibold text-safe">{t("can_go_offline")}</p>}

@@ -14,6 +14,12 @@ export function ago(ts: number | null | undefined, lang: Lang = "en"): string {
   return Math.floor(s / 3600) + w.h;
 }
 
+/** Unit names, so no Latin "m" or "s" is left inside a Hindi sentence. */
+export const UNITS = {
+  en: { m: "m", km: "km", s: "s", min: "m", mm: "mm", kmh: "km/h" },
+  hi: { m: "मीटर", km: "किमी", s: "सेकंड", min: "मिनट", mm: "मिमी", kmh: "किमी/घंटा" },
+};
+
 /** The right form of a word for a count: noun(1, "trip") is "trip", noun(2, "trip") is "trips". */
 export const noun = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
 
@@ -27,9 +33,10 @@ export function hm(ts: number | null | undefined): string {
   return new Date(ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-export function duration(s: number): string {
-  if (s < 60) return `${Math.round(s)} s`;
-  return `${Math.floor(s / 60)} m ${Math.round(s % 60)} s`;
+export function duration(s: number, lang: Lang = "en"): string {
+  const u = UNITS[lang];
+  if (s < 60) return `${Math.round(s)} ${u.s}`;
+  return `${Math.floor(s / 60)} ${u.min} ${Math.round(s % 60)} ${u.s}`;
 }
 
 export function usd(v: number | null | undefined, digits = 5): string {

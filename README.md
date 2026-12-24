@@ -182,7 +182,7 @@ python scripts/benchmark.py --trips 100   # R1-R4, writes docs/BENCHMARK.md
 
 ## Documents
 
-| | |
+| Document | What is in it |
 |---|---|
 | [SPEC.md](docs/SPEC.md) | What we set out to build |
 | [DECISIONS.md](docs/DECISIONS.md) | Where we chose differently, and why: 61 decisions, bugs included |

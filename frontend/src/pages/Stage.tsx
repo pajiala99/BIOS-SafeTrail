@@ -75,7 +75,7 @@ export default function Stage() {
   return (
     <div className="flex h-full bg-night-bg text-night-text">
       <div className="relative flex-1">
-        {feed.route && <MapView dark bbox={feed.route.bbox} route={feed.route.line} zones={feed.zones} dots={feed.dots} crowd={feed.crowd} helpPoints={feed.route.help_points} incidents={pins} />}
+        {feed.route && <MapView dark bbox={feed.route.bbox} route={feed.route.line} zones={feed.zones} dots={feed.dots} crowd={feed.crowd} helpPoints={feed.route.help_points} incidents={pins} legendClass="bottom-[192px] left-4" />}
         {round && <HeadlineBar h={{ round: round.round, onTrail, simulated, sos, incidents: liveIncidents.length, aiCostUsd: stats?.cost_usd ?? null, aiConfigured: stats?.ai_configured ?? false, usdInr: stats?.usd_inr ?? 88 }} />}
         {round?.last && onTrail === 0 && liveIncidents.length === 0 && <RoundRecap r={round.last} next={round.round} usdInr={stats?.usd_inr ?? 88} />}
         <Confetti burst={burst} />
@@ -85,7 +85,8 @@ export default function Stage() {
           <div><p className="font-display text-3xl font-bold leading-none">SafeTrail · Live</p><p className="text-xs opacity-70">{feed.route?.name ?? "…"} · zones, dispatches and demo travellers are simulated</p></div>
           <span className={`ml-2 h-3 w-3 rounded-full ${feed.connected ? "bg-safe" : "bg-offline"}`} />
         </div>
-        <div className="absolute inset-x-4 bottom-4 z-10 rounded-2xl bg-black/65 p-3 backdrop-blur">
+        {/* Clear of the map credit below it; the crowd legend sits above its four lines. */}
+        <div className="absolute inset-x-4 bottom-11 z-10 rounded-2xl bg-black/65 p-3 backdrop-blur">
           {feed.ticker.slice(0, 4).map((t, i) => <p key={i} className={`truncate text-lg ${i ? "opacity-60" : "font-semibold"} ${t.tone === "danger" ? "text-red-300" : t.tone === "warn" ? "text-amber-300" : t.tone === "ok" ? "text-green-300" : ""}`}>{t.text}</p>)}
           {!feed.ticker.length && <p className="text-lg opacity-60">Waiting for the first traveller…</p>}
         </div>

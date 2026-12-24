@@ -65,6 +65,17 @@ def test_cluster_counts_are_computed_exactly(s):
     assert inc.injured_total == 2
     assert inc.priority == "P1"
     assert inc.cluster_summary and "12" in inc.cluster_summary["summary"]
+    # one person, two SOS: the second, milder one lowers neither the injury count nor the priority; cancelling does
+    t4, _ = make_trip(s, name="D")
+    first = sos(s, t4, kind="injured", lat=LAT + 0.01)
+    r = sos(s, t4, kind="lost", lat=LAT + 0.01)
+    inc = s.get(Incident, r["incident_id"])
+    s.refresh(inc)
+    assert first["incident_id"] == inc.id and inc.member_count == 2 and inc.trip_count == 1 and inc.people_total == 1
+    assert inc.injured_total == 1 and inc.priority == "P1"
+    core.cancel_sos(s, s.exec(select(SosEvent).where(SosEvent.incident_id == inc.id, SosEvent.kind == "injured")).one())
+    s.refresh(inc)
+    assert inc.injured_total == 0 and inc.priority != "P1"
 
 
 def test_far_sos_makes_separate_incidents(s):

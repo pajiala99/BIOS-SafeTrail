@@ -226,7 +226,8 @@ def recompute_incident(s: Session, inc: Incident) -> None:
     inc.people_breakdown = dict(Counter(r.people_bucket for r in lr))
     inc.people_total = sum(PEOPLE_MID.get(r.people_bucket, 1) for r in lr)
     inc.count_by_kind = dict(Counter(r.kind for r in lr))
-    inc.injured_total = sum(1 for r in lr if r.kind in ("injured", "medical"))
+    # people with an injury report they haven't cancelled: a later "lost" from the same phone doesn't undo it
+    inc.injured_total = len({r.trip_id for r in live if r.kind in ("injured", "medical")})
     inc.center_lat = sum(r.lat for r in lr) / len(lr)
     inc.center_lon = sum(r.lon for r in lr) / len(lr)
     inc.radius_m = max(haversine_m(inc.center_lat, inc.center_lon, r.lat, r.lon) for r in lr)
@@ -234,7 +235,7 @@ def recompute_incident(s: Session, inc: Incident) -> None:
     inc.segment_name = seg["name"] if seg else ""
     inc.member_count, inc.trip_count = len(live), len(lr)
     inc.type = "cluster" if len(lr) >= 2 else "single"
-    inc.priority = rules_priority(lr, trips)
+    inc.priority = rules_priority(live, trips)  # every open SOS counts, so a second, milder one can't lower it
     keep = {f for f in (inc.flags or []) if f in ("prune_injection_signal",) or f.startswith("merged")}
     inc.flags = sorted({f for r in live for f in (r.flags or [])} | keep)
     inc.first_sos_at = min(r.received_at_server for r in live)

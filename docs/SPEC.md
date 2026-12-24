@@ -978,7 +978,7 @@ Switch to the real stream with `VITE_USE_MOCK=false`.
 - Write the results to `docs/BENCHMARK.md` with run ids and timestamps. If R1 produces better text, say so honestly.
 - Use the **ops** key with the cap raised for the benchmark only, then lower it again.
 
-### 10.4 Demo script (also in `docs/DEMO_SCRIPT.md`)
+### 10.4 Demo script
 See Section 15 for the words. The order: join → zone alert → crowd → offline SOS → cluster → safety check → accept → family → receipt. Then the Break-it round if time allows.
 
 ---

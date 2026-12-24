@@ -101,6 +101,20 @@ Open `http://localhost:8000`. (macOS/Linux: `.venv/bin/python`.)
 - **SOS by SMS (optional):** set `SOS_SMS_NUMBER` (the number tourists text) and `SMS_WEBHOOK_SECRET`, then point an SMS gateway (for example an Android SMS-gateway app on the demo phone, or Twilio) at `https://<tunnel>/api/sms/inbound?secret=<SMS_WEBHOOK_SECRET>`. It accepts JSON `{"from", "text"}` or a form post with `From`/`Body`. The app's coded SOS SMS is parsed without AI; free text from a registered phone becomes an SOS at once and the `sms_parse` AI job only fills in unknown details; texts from unknown numbers go to responders as call-back requests.
 - **Frontend dev mode:** `npm run dev` in `frontend/` (port 5173, proxies `/api` to port 8000).
 
+## Try it in five minutes
+One laptop is enough: no phone, no keys. The route, the red zone and the rescue team are simulated.
+
+1. Open `http://localhost:8000/r` and log in as responder (PIN 2468). In a second tab open `/j`, tick the box, then tap
+   **Join the trail** and **Open map**. That tab is the tourist's phone.
+2. Tap **Simulate walking into CSED**. The phone counts down the metres to the red zone, then the full-screen warning
+   comes up. **Show safe way back** leads out of it.
+3. Hold **SOS**, choose **Injured** and **Just me**, and tap **Send SOS**. The incident appears in the responder's tab:
+   open it and tap **Accept**. The phone now says "Help acknowledged".
+4. Stop the server (Ctrl+C) and send another SOS. It waits on the phone as "Pending transmission". Start the server again,
+   and it goes out by itself.
+5. In the phone's tab, look at the **Safety pack**, at **Family** (what relatives see, never the location), and switch to
+   **हिंदी**.
+
 ## Screens
 | URL | Who | What |
 |---|---|---|
@@ -116,7 +130,7 @@ Open `http://localhost:8000`. (macOS/Linux: `.venv/bin/python`.)
 | `/benchmark` | Everyone | R1–R4 cost per trip and per emergency, measured (after `scripts/benchmark.py`) |
 | `/c/<id>` | Tourist | Checkpoint QR: confirms your location precisely |
 
-Demo PINs: `RESPONDER_PIN` (default 2468) and `PRESENTER_PIN` (default 1357) in `.env`. Live demo steps: [demo script](docs/hackathon/DEMO_SCRIPT.md). The whole app in plain words: [explainer](docs/hackathon/EXPLAINER.md).
+Demo PINs: `RESPONDER_PIN` (default 2468) and `PRESENTER_PIN` (default 1357) in `.env`.
 
 ## The safety rule: the AI is never in the emergency path
 These work with Prune switched off, over budget or unreachable: zone alerts, crowd detection, SOS saving, sending and receiving, SOS grouping and counts, check-ins, quiet-tourist detection, pass checks, the signed event log and the family link. They are plain code; the alerts and the SOS queue run on the phone.
@@ -192,7 +206,6 @@ python scripts/benchmark.py --trips 100   # R1-R4, writes docs/BENCHMARK.md
 | [BENCHMARK.md](docs/BENCHMARK.md) | Every measurement, and which ones to trust |
 | [PRUNE_FIELDS.md](docs/PRUNE_FIELDS.md) | What the AI gateway really returns |
 | [docs/pitch/](docs/pitch/) | The pitch decks and a 75-second walkthrough video |
-| [docs/hackathon/](docs/hackathon/) | Working notes from the event |
 
 ## Team
 
@@ -200,7 +213,8 @@ Hardik Pajiala ([@pajiala99](https://github.com/pajiala99), top contributor), Ga
 ([@gaurvit06](https://github.com/gaurvit06)), Aniket Raj and Khushi Dangi, with Claude as the AI pair programmer.
 
 The team built SafeTrail in [gaurvit06/Safetrail](https://github.com/gaurvit06/Safetrail). This is Hardik's showcase copy:
-the same app code (commit `a8f7d30`) with the full commit history, plus the result, CI and tidier documents.
+the team's app up to commit `a8f7d30`, with its full history, plus the result, CI, tidier documents and later work: updated
+packages, all of the tourist's screens in Hindi, and a responder screen that fits a phone.
 
 ---
 

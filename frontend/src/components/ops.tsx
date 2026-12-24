@@ -275,29 +275,29 @@ export function LoginCard({ roles = ["responder", "presenter"], onDone, dark }: 
         </div>
       )}
       <input className="input mt-4 text-center font-mono text-2xl tracking-[0.4em] text-ink" inputMode="numeric" placeholder="PIN" value={pin} onChange={(e) => setPin(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} />
-      {err && <p className="mt-2 text-sm text-danger">{err}</p>}
+      {err && <p className={`mt-2 text-sm ${dark ? "text-red-300" : "text-danger"}`}>{err}</p>}
       <button className="btn-primary mt-4 w-full" onClick={submit}>Log in</button>
-      <p className="mt-3 text-center text-xs opacity-60">Demo PINs are set in .env (RESPONDER_PIN, PRESENTER_PIN)</p>
+      <p className="mt-3 text-center text-xs opacity-75">Demo PINs are set in .env (RESPONDER_PIN, PRESENTER_PIN)</p>
     </div>
   );
 }
 
 /* ================================================================ routing river */
-const LANES: { key: RiverDot["lane"]; label: string; color: string }[] = [
-  { key: "SMALL", label: "SMALL", color: "#1A73E8" },
-  { key: "LARGE", label: "LARGE", color: "#6B3E8E" },
+const LANES: { key: RiverDot["lane"]; label: string; color: string; onDark?: string }[] = [
+  { key: "SMALL", label: "SMALL", color: "#1A73E8", onDark: "#7DB3FF" },
+  { key: "LARGE", label: "LARGE", color: "#6B3E8E", onDark: "#C7A3E6" },
   { key: "ROUTED", label: "ROUTED", color: "#0EA5E9" },
   { key: "CACHE", label: "CACHE", color: "#EAB308" },
-  { key: "STOPPED", label: "STOPPED", color: "#D93025" },
+  { key: "STOPPED", label: "STOPPED", color: "#D93025", onDark: "#FF9C94" },
 ];
 
 export function RoutingRiver({ dots, dark, totals }: { dots: RiverDot[]; dark?: boolean; totals?: Partial<Record<RiverDot["lane"], number>> }) {
   return (
     <div className={`rounded-2xl p-3 ${dark ? "bg-night-surface" : "bg-black/[.03]"}`}>
       <style>{`@keyframes river { from { left: 0% } to { left: calc(100% - 12px) } }`}</style>
-      {LANES.map((l) => (
+      {LANES.map((l) => ({ ...l, color: (dark && l.onDark) || l.color })).map((l) => (
         <div key={l.key} className="flex items-center gap-2 py-1">
-          <span className="w-16 text-[11px] font-bold" style={{ color: l.color }}>{l.label}</span>
+          <span className="flex w-[76px] items-center gap-1.5 text-[11px] font-bold"><i className="h-2 w-2 shrink-0 rounded-full" style={{ background: l.color }} />{l.label}</span>
           <div className={`relative h-3 flex-1 rounded-full ${dark ? "bg-white/10" : "bg-black/5"}`}>
             {dots.filter((d) => d.lane === l.key).map((d) => (
               <span key={d.id + d.lane} title={d.feature} className="absolute top-0 h-3 w-3 rounded-full shadow" style={{ background: l.color, animation: "river 1.6s ease-out forwards", boxShadow: l.key === "CACHE" ? "0 0 10px #EAB308" : undefined }} />
@@ -522,7 +522,7 @@ export function IncidentPanel({ id, token, lastEvt, onClose, compact }: { id: nu
           <p className="mt-1 font-display text-2xl font-bold leading-tight">{d.headline}</p>
           <p className="text-sm text-muted">{d.segment_name || "Unknown section"} · radius {Math.round(d.radius_m)} m</p>
         </div>
-        <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-black/5"><X size={16} /></button>
+        <button onClick={onClose} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full bg-black/5"><X size={16} /></button>
       </div>
       <IncidentFlow d={d} src={src} onTimeline={() => setTab("timeline")} />
       <div className="flex gap-1 border-b border-line px-3 py-2">
@@ -649,8 +649,8 @@ export function TallyCard({ t, onLocate, dark }: { t: Tally; onLocate?: (label: 
         <div className="bg-danger transition-all" style={{ width: seg(t.need_help) }} />
       </div>
       <div className="mt-2 grid grid-cols-3 text-center">
-        <div><p className="font-mono text-2xl font-bold text-safe">{t.safe}</p><p className="text-xs opacity-70">safe</p></div>
-        <div><p className="font-mono text-2xl font-bold text-danger">{t.need_help}</p><p className="text-xs opacity-70">need help</p></div>
+        <div><p className={`font-mono text-2xl font-bold ${dark ? "text-green-300" : "text-safe"}`}>{t.safe}</p><p className="text-xs opacity-70">safe</p></div>
+        <div><p className={`font-mono text-2xl font-bold ${dark ? "text-red-300" : "text-danger"}`}>{t.need_help}</p><p className="text-xs opacity-70">need help</p></div>
         <div><p className="font-mono text-2xl font-bold">{t.no_answer}</p><p className="text-xs opacity-70">no answer</p></div>
       </div>
       {t.no_answer_trip_labels.length > 0 && onLocate && (
@@ -729,7 +729,7 @@ export function PassScanner({ pubkey, onClose, token, zones = [] }: { pubkey: st
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
       <div className="w-full max-w-md rounded-t-sheet bg-white p-5 sm:rounded-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between"><p className="text-lg font-bold">Verify a trip pass</p><button onClick={onClose}><X /></button></div>
+        <div className="flex items-center justify-between"><p className="text-lg font-bold">Verify a trip pass</p><button onClick={onClose} aria-label="Close"><X /></button></div>
         <p className="text-sm text-muted">Checked on this device with the server's public key and the last synced revocation list ({Object.keys(revoked).length}). Works offline.</p>
         {restricted.length > 0 && (
           <label className="mt-2 block text-sm"><span className="font-semibold">Checking entry to </span>

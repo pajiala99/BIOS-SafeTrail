@@ -56,7 +56,7 @@ export default function Benchmark() {
         <div className="ml-auto"><ExplainToggle /></div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 p-4">
+      <div className="mx-auto max-w-6xl space-y-5 p-4">
         {!res && !err && <div className="grid place-items-center p-10"><Spinner size={24} /></div>}
         {err && <p className="card p-4 text-danger">Couldn't load the benchmark: {err}</p>}
         {res?.status === "not_run" && (
@@ -125,7 +125,7 @@ export default function Benchmark() {
             <p className="text-xs text-muted">Counts are computed by plain code, so count accuracy must be 100%. Every cost here is Prune's own figure from stored responses. Prune prices input at a flat rate and leaves out output, so these aren't true Gemini costs; missing values show n/a. docs/BENCHMARK.md has the cost at Google's list price.</p>
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

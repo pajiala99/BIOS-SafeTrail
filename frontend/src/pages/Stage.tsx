@@ -96,11 +96,11 @@ export default function Stage() {
           <div className="flex gap-1 rounded-full bg-night-surface p-1 text-sm font-semibold">
             {(["join", "break", "responder"] as const).map((k) => <button key={k} onClick={() => setQr(qr === k ? null : k)} className={`rounded-full px-3 py-1 capitalize ${qr === k ? "bg-white text-ink" : ""}`}>{k === "join" ? "Join" : k === "break" ? "Break it" : "Responder"}</button>)}
           </div>
-          <div className="flex gap-2"><button className="btn-dark min-h-[36px] px-2" title={sound ? "Sound on" : "Sound off: tap to allow the cheer"} onClick={toggleSound}>{sound ? <Volume2 size={16} /> : <VolumeX size={16} />}</button><ExplainToggle dark /><button className="btn-dark min-h-[36px] px-2" onClick={() => document.documentElement.requestFullscreen?.()}><Maximize2 size={16} /></button></div>
+          <div className="flex gap-2"><button className="btn-dark min-h-[36px] px-2" title={sound ? "Sound on" : "Sound off: tap to allow the cheer"} onClick={toggleSound}>{sound ? <Volume2 size={16} /> : <VolumeX size={16} />}</button><ExplainToggle dark /><button className="btn-dark min-h-[36px] px-2" title="Full screen" onClick={() => document.documentElement.requestFullscreen?.()}><Maximize2 size={16} /></button></div>
         </div>
         {qr && (
           <div className="rounded-2xl bg-white p-4 text-center text-ink">
-            <QRCodeSVG value={urls[qr]} size={220} className="mx-auto" />
+            <QRCodeSVG value={urls[qr]} title={`QR code for ${urls[qr].replace(/^https?:\/\//, "")}`} size={220} className="mx-auto" />
             <p className="mt-2 text-xl font-bold">{qr === "join" ? "Scan to join the trail" : qr === "break" ? "Try to break SafeTrail" : "Be the responder (PIN)"}</p>
             <p className="font-mono text-sm text-muted">{urls[qr].replace(/^https?:\/\//, "")}</p>
           </div>

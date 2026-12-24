@@ -43,7 +43,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
   const pins = useMemo(() => open.filter((i) => i.status !== "resolved").map((i) => ({ id: i.id, lat: i.center_lat, lon: i.center_lon, count: i.trip_count, priority: i.priority, selected: i.id === sel, status: i.status })), [open, sel]);
   const counts = { trail: feed.dots.filter((d) => d.kind !== "sim").length, open: open.filter((i) => i.status !== "resolved").length, quiet: feed.dots.filter((d) => d.status.startsWith("quiet")).length, crowd: feed.zones.filter((z) => z.kind === "crowd").length };
 
-  if (!token) return <div className="min-h-full bg-bg px-4"><LoginCard onDone={(t) => setToken(t)} /></div>;
+  if (!token) return <div className="flow-root min-h-full bg-bg px-4"><LoginCard onDone={(t) => setToken(t)} /></div>;
 
   const draftPts = draw?.mode === "circle" && draw.center ? circle(draw.center[0], draw.center[1], draw.r) : draw?.pts ?? null;
   const publish = async () => {
@@ -74,6 +74,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
   };
   const csedZone = feed.zones.find((z) => z.kind === "red_zone");
   const crowdOn = !!feed.crowd?.simulated && feed.crowd.people > 0;
+  const onMap = !!draw || checkOpen;
   const csed = async (action: "flag" | "clear" | "crowd" | "crowd_stop") => {
     try {
       const r = await api<{ ok?: boolean; message: string }>("/stage/csed", { token, body: { action } });
@@ -120,7 +121,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
       <header className="z-10 flex flex-wrap items-center gap-2 bg-night-bg px-3 py-2 text-night-text">
         <img src="/icon.svg" className="h-8 w-8" alt="" />
         <p className="font-display text-2xl font-bold leading-none text-white">SafeTrail <span className="text-gold">Responder</span></p>
-        <select className="rounded-lg border border-night-line bg-night-surface px-2 py-1.5 font-semibold text-night-text" value={routeId} onChange={(e) => { setRouteId(e.target.value); localStorage.setItem("st_r_route", e.target.value); setSel(null); }}>
+        <select aria-label="Route" className="w-full rounded-lg border border-night-line bg-night-surface px-2 py-1.5 font-semibold text-night-text sm:w-auto" value={routeId} onChange={(e) => { setRouteId(e.target.value); localStorage.setItem("st_r_route", e.target.value); setSel(null); }}>
           {routes.length === 0 && <option value={routeId}>{routeId}</option>}
           {routes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
@@ -131,7 +132,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
           {counts.quiet > 0 && <span className="chip bg-gold text-ink">{counts.quiet} quiet</span>}
           <span className={`chip ${feed.connected ? "bg-safe text-white" : "bg-white/10 text-night-text"}`}>{feed.connected ? "● Live" : "Reconnecting…"}</span>
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:[&>[class*=btn]]:px-3 max-md:[&>[class*=btn]]:text-sm md:ml-auto">
           {routeId === "hall" && <button className={`${csedZone ? "btn-dark" : "btn-danger"} min-h-[40px]`} onClick={() => csed(csedZone ? "clear" : "flag")}><Siren size={16} /> {csedZone ? "Clear CSED red zone" : "Flag CSED red zone"}</button>}
           {routeId === "hall" && <button className="btn-dark min-h-[40px]" onClick={() => csed(crowdOn ? "crowd_stop" : "crowd")}><Users size={16} /> {crowdOn ? "Stop crowd" : "Simulate crowd"}</button>}
           <button className="btn-dark min-h-[40px]" onClick={() => { setDraw({ mode: "shape", pts: [], r: 100 }); setForm(false); }}><PenLine size={16} /> Draw zone</button>
@@ -142,8 +143,10 @@ export default function Responder({ simple }: { simple?: boolean }) {
         </div>
       </header>
 
-      <div className="relative flex min-h-0 flex-1">
-        <div className="relative flex-1">
+      {/* Side by side on a desk. On a phone the map sits above the list; an open incident takes the map's place, and a
+          tool that works on the map gets all the room. */}
+      <div className="relative flex min-h-0 flex-1 flex-col md:flex-row">
+        <div className={`relative h-[42%] shrink-0 md:h-auto md:flex-1 md:shrink ${onMap ? "max-md:h-full" : sel ? "max-md:hidden" : ""}`}>
           {feed.route && (
             <MapView
               bbox={feed.route.bbox}
@@ -163,7 +166,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
           <div className="pointer-events-none absolute bottom-3 left-3 max-w-xs"><Explain id="heat" /><Explain id="quiet" /></div>
           {dotSel && (
             <div className="absolute left-3 top-3 z-20 card w-64 p-3 shadow-float">
-              <div className="flex justify-between"><b>{dotSel.trip_label}</b><button onClick={() => setDotSel(null)}><X size={16} /></button></div>
+              <div className="flex justify-between"><b>{dotSel.trip_label}</b><button onClick={() => setDotSel(null)} aria-label="Close"><X size={16} /></button></div>
               <p className="text-sm">{dotSel.name} · <span className="capitalize">{dotSel.status.replace("_", " ")}</span></p>
               <p className="text-xs text-muted">±{Math.round(dotSel.accuracy_m ?? 0)} m · {dotSel.kind}</p>
               {dotSel.flags?.includes("impossible_travel") && <p className="mt-1 text-xs font-semibold text-[#6B3E8E]">Impossible jump flagged</p>}
@@ -180,7 +183,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
                   <p className="text-sm text-muted">{draw.mode === "shape" ? `Tap the map to add corners (${draw.pts.length})` : draw.center ? "Pick a radius" : "Tap the centre of the danger"}</p>
                   {draw.mode === "circle" && draw.center && [50, 100, 250, 500].map((r) => <button key={r} onClick={() => setDraw({ ...draw, r })} className={`chip border ${draw.r === r ? "border-danger bg-danger text-white" : "border-line"}`}>{r} m</button>)}
                   <div className="ml-auto flex gap-2">
-                    {draw.mode === "shape" && <button className="btn-ghost min-h-[38px]" disabled={!draw.pts.length} onClick={() => setDraw({ ...draw, pts: draw.pts.slice(0, -1) })}><Undo2 size={16} /></button>}
+                    {draw.mode === "shape" && <button className="btn-ghost min-h-[38px]" aria-label="Remove the last corner" disabled={!draw.pts.length} onClick={() => setDraw({ ...draw, pts: draw.pts.slice(0, -1) })}><Undo2 size={16} /></button>}
                     <button className="btn-ghost min-h-[38px]" onClick={() => setDraw(null)}>Cancel</button>
                     <button className="btn-danger min-h-[38px]" disabled={!draftPts || draftPts.length < 3} onClick={() => setForm(true)}>Next</button>
                   </div>
@@ -202,7 +205,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
           )}
           {checkOpen && (
             <div className="absolute left-1/2 top-3 z-20 w-[min(460px,92%)] -translate-x-1/2 card p-4 shadow-float">
-              <div className="flex justify-between"><p className="font-bold">Send "Are you safe?" to…</p><button onClick={() => setCheckOpen(false)}><X size={18} /></button></div>
+              <div className="flex justify-between"><p className="font-bold">Send "Are you safe?" to…</p><button onClick={() => setCheckOpen(false)} aria-label="Close"><X size={18} /></button></div>
               <div className="mt-3 space-y-2">
                 {feed.zones.filter((z) => z.kind !== "crowd").map((z) => <button key={z.id} onClick={() => sendCheck(z.id)} className="btn-ghost w-full justify-start"><ZoneIcon kind={z.kind} size={16} className="mr-1 inline" />Everyone in or recently in: {KIND_LABEL[z.kind]} {z.segment_name ? `· ${z.segment_name}` : ""}</button>)}
                 <button onClick={() => sendCheck(null)} className="btn-ghost w-full justify-start"><Megaphone size={16} className="mr-1 inline" />Everyone on this route</button>
@@ -211,7 +214,7 @@ export default function Responder({ simple }: { simple?: boolean }) {
           )}
         </div>
 
-        <aside className="flex w-[420px] max-w-[48vw] flex-col border-l border-line bg-bg">
+        <aside className={`flex min-h-0 flex-1 flex-col border-t border-line bg-bg md:w-[420px] md:max-w-[48vw] md:flex-none md:border-l md:border-t-0 ${onMap ? "max-md:hidden" : ""}`}>
           {sel ? (
             <IncidentPanel id={sel} token={token} lastEvt={feed.lastEvt} onClose={() => setSel(null)} />
           ) : (

@@ -91,12 +91,12 @@ export default function StageControl() {
     }
   };
 
-  if (!token) return <div className="min-h-full px-4"><LoginCard roles={["presenter"]} onDone={(t) => setToken(t)} /></div>;
+  if (!token) return <div className="flow-root min-h-full px-4"><LoginCard roles={["presenter"]} onDone={(t) => setToken(t)} /></div>;
 
   const B = ({ a, icon, title, sub, tone = "btn-ghost" }: { a: string; icon: React.ReactNode; title: string; sub: string; tone?: string }) => (
     <button className={`${tone} h-auto w-full justify-start gap-4 p-4 text-left`} disabled={!!busy} onClick={() => run(a)}>
       <span className="shrink-0">{busy === a ? <Spinner size={28} /> : icon}</span>
-      <span><span className="block text-lg">{title}</span><span className="block text-sm font-normal opacity-80">{sub}</span></span>
+      <span><span className="block text-lg">{title}</span><span className="block text-sm font-normal">{sub}</span></span>
     </button>
   );
 
@@ -107,11 +107,11 @@ export default function StageControl() {
         <p className="font-display text-2xl font-bold leading-none text-gold">CSED block demo</p>
         <button className={`${flagged ? "btn-dark" : "btn-danger"} h-auto w-full justify-start gap-4 p-4 text-left`} disabled={!!busy} onClick={() => csed(flagged ? "clear" : "flag")}>
           {busy === "flag" || busy === "clear" ? <Spinner size={28} /> : <Siren size={28} className="shrink-0" />}
-          <span><span className="block text-lg">{flagged ? "Clear CSED red zone" : "Flag CSED as a red zone"}</span><span className="block text-sm font-normal opacity-80">{flagged ? "CSED is red on every phone now." : "The whole block turns red on every phone. Anyone who walks in gets the alert."}</span></span>
+          <span><span className="block text-lg">{flagged ? "Clear CSED red zone" : "Flag CSED as a red zone"}</span><span className="block text-sm font-normal">{flagged ? "CSED is red on every phone now." : "The whole block turns red on every phone. Anyone who walks in gets the alert."}</span></span>
         </button>
         <button className="btn-dark h-auto w-full justify-start gap-4 p-4 text-left" disabled={!!busy} onClick={() => csed(crowdOn ? "crowd_stop" : "crowd")}>
           {busy === "crowd" || busy === "crowd_stop" ? <Spinner size={28} /> : <Users size={28} className="shrink-0 text-gold" />}
-          <span><span className="block text-lg">{crowdOn ? "Stop the simulated crowd" : "Simulate a crowd around CSED"}</span><span className="block text-sm font-normal opacity-80">80 simulated people, around the block only. The heatmap fills in over 20 s.</span></span>
+          <span><span className="block text-lg">{crowdOn ? "Stop the simulated crowd" : "Simulate a crowd around CSED"}</span><span className="block text-sm font-normal">80 simulated people, around the block only. The heatmap fills in over 20 s.</span></span>
         </button>
       </div>
       <button className={`btn h-auto w-full justify-start gap-4 p-4 text-left ${countdown !== null ? "bg-caution text-white" : "btn-primary"}`} disabled={!!busy} onClick={nextRound}>
@@ -137,7 +137,7 @@ export default function StageControl() {
       <B a="walk_sim" icon={<Footprints size={28} />} title="Walk simulation" sub="A simulated tourist walks a loop (backup if GPS is bad)." />
       <B a="demo_data" icon={<Database size={28} className="text-brand" />} title="Load demo data (Kedarnath)" sub="28 demo travellers, an SOS cluster at the landslide, a lost traveller, a safety check, a crowd and Break-it attempts. View on /r (Kedarnath) or /stage?route=kedarnath." />
       <div className="card p-3 text-sm"><Activity size={14} className="inline" /> {last || "Open /stage on the projector."}</div>
-      <HoldButton onDone={() => run("reset")} label="Reset demo" ringColor="#D93025" className="btn-ghost w-full text-danger"><RotateCcw size={18} /> Hold to reset the demo</HoldButton>
+      <HoldButton onDone={() => run("reset")} label="Hold to reset the demo" ringColor="#D93025" className="btn-ghost w-full text-danger"><RotateCcw size={18} /> Hold to reset the demo</HoldButton>
     </div>
   );
 }

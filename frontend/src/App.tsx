@@ -21,24 +21,26 @@ function CheckpointRedirect() {
 
 export default function App() {
   return (
-    <Suspense fallback={<div className="grid h-full place-items-center"><Spinner size={28} /></div>}>
-      <Routes>
-        <Route path="/" element={<Welcome />} />
-        <Route path="/t/new" element={<TripSetup />} />
-        <Route path="/t/prepare" element={<Prepare />} />
-        <Route path="/t" element={<TripHome />} />
-        <Route path="/j" element={<JudgeJoin />} />
-        <Route path="/c/:id" element={<CheckpointRedirect />} />
-        <Route path="/f/:token" element={<FamilyView />} />
-        <Route path="/r" element={<Responder />} />
-        <Route path="/jr" element={<Responder simple />} />
-        <Route path="/stage" element={<Stage />} />
-        <Route path="/stage/control" element={<StageControl />} />
-        <Route path="/stage/break" element={<BreakIt />} />
-        <Route path="/break" element={<BreakIt />} />
-        <Route path="/benchmark" element={<Benchmark />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+    <main className="h-full">
+      <Suspense fallback={<div className="grid h-full place-items-center"><Spinner size={28} /></div>}>
+        <Routes>
+          <Route path="/" element={<Welcome />} />
+          <Route path="/t/new" element={<TripSetup />} />
+          <Route path="/t/prepare" element={<Prepare />} />
+          <Route path="/t" element={<TripHome />} />
+          <Route path="/j" element={<JudgeJoin />} />
+          <Route path="/c/:id" element={<CheckpointRedirect />} />
+          <Route path="/f/:token" element={<FamilyView />} />
+          <Route path="/r" element={<Responder />} />
+          <Route path="/jr" element={<Responder simple />} />
+          <Route path="/stage" element={<Stage />} />
+          <Route path="/stage/control" element={<StageControl />} />
+          <Route path="/stage/break" element={<BreakIt />} />
+          <Route path="/break" element={<BreakIt />} />
+          <Route path="/benchmark" element={<Benchmark />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </main>
   );
 }

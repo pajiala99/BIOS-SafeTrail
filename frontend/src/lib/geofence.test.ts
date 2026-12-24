@@ -43,6 +43,12 @@ describe("Geofence", () => {
     const g = new Geofence();
     expect(g.update({ ...inside, accuracy: 200 }, [zone])).toEqual([]);
     expect(g.update({ ...inside, accuracy: 200 }, [zone])).toEqual([]);
+    // An iPhone inside a building reports 65 m or more: enough to raise a red alert, never to end one.
+    const red = { ...zone, id: "R1", kind: "red_zone" };
+    expect(g.update({ ...inside, accuracy: 65 }, [zone, red]).map((e) => e.zone.id)).toEqual(["R1"]);
+    for (let i = 0; i < 4; i++) expect(g.update({ ...outside, accuracy: 65 }, [zone, red])).toEqual([]);
+    expect(g.insideZones()).toEqual(["R1"]);
+    expect(g.update({ ...inside, accuracy: 200 }, [{ ...red, id: "R2" }])).toEqual([]);
   });
 
   it("warns when approaching", () => {

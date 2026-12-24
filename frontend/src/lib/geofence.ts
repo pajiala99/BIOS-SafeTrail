@@ -15,7 +15,7 @@ type ZoneState = { inside: boolean; inN: number; outN: number; approaching: bool
 export class Geofence {
   private st = new Map<string, ZoneState>();
   constructor(
-    private opts = { approachM: 80, enterN: 2, exitN: 3, approachN: 2, cooldownMs: 5 * 60 * 1000, maxAccuracy: 60 },
+    private opts = { approachM: 80, enterN: 2, exitN: 3, approachN: 2, cooldownMs: 5 * 60 * 1000, maxAccuracy: 60, maxAccuracyRed: 100 },
   ) {}
 
   insideZones(): string[] {
@@ -24,13 +24,17 @@ export class Geofence {
 
   update(fix: Fix, zones: Zone[], now = Date.now()): GeofenceEvent[] {
     const out: GeofenceEvent[] = [];
-    if (fix.accuracy > this.opts.maxAccuracy) return out; // too rough to trust
+    if (fix.accuracy > this.opts.maxAccuracyRed) return out; // too rough to trust
+    const rough = fix.accuracy > this.opts.maxAccuracy;
     const ids = new Set(zones.map((z) => z.id));
     for (const id of [...this.st.keys()]) if (!ids.has(id)) this.st.delete(id);
     for (const z of zones) {
       const s = this.st.get(z.id) ?? { inside: false, inN: 0, outN: 0, approaching: false, apN: 0, lastAlert: 0 };
       const inside = pointInPolygon(fix.lat, fix.lon, z.polygon);
       const red = z.kind === "red_zone"; // alerts on the first fix inside, and again on any new entry
+      // Without GPS, as inside a building, an iPhone is placed by Wi-Fi and reports 65 m or more. That is enough to
+      // raise a red alert, but never to end one, and it says nothing about the other zones.
+      if (rough && !(red && inside)) continue;
       const needIn = fix.source === "checkpoint" || red ? 1 : this.opts.enterN;
       if (inside) {
         s.inN += 1;

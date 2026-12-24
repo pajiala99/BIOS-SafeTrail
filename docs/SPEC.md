@@ -293,7 +293,7 @@ Plain code does all safety work. AI jobs are queued, budgeted, resumable and rep
 ### 5.3 Geofencing (on the phone, mirrored on the server)
 **Phone (source of truth for the tourist's alert):**
 - `navigator.geolocation.watchPosition` with `{enableHighAccuracy: true, maximumAge: 2000, timeout: 15000}`.
-- **Ignore fixes with `accuracy_m > 60`.** Show "Location is rough (±80 m)" instead.
+- **Ignore fixes with `accuracy_m > 60`.** Show "Location is rough (±80 m)" instead. One exception: up to 100 m, a fix inside a red zone still raises its alert (`docs/DECISIONS.md` 67).
 - For each active zone:
   - `turf.booleanPointInPolygon` gives *inside*
   - a distance under `APPROACH_M` (default 80 m; use `turf.pointToPolygonDistance`, or a buffer check) gives *approaching*
